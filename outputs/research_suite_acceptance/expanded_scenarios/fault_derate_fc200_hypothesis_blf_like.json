@@ -1,0 +1,217 @@
+{
+  "meta": {
+    "name": "fault_derate_fc200_hypothesis_blf_like",
+    "description": "科研假设机型下的单机推力降额鲁棒性实验",
+    "preset_family": "fc200_hypothesis",
+    "random_seed": 99,
+    "base_scenario": "fault_derate_fc200_hypothesis",
+    "research_suite_factor": "anti_swing_mode"
+  },
+  "vehicle": {
+    "preset": "fc200_hypothesis",
+    "count": 4,
+    "mass_kg": 95,
+    "inertia_kgm2": [
+      34,
+      34,
+      48
+    ],
+    "max_total_thrust_n": 4700,
+    "max_body_torque_nm": [
+      520,
+      520,
+      250
+    ],
+    "actuator_time_constant_s": 0.12,
+    "drag_coeff_linear": 0.22,
+    "energy_proxy_gain": 1.7,
+    "note": "科研假设参数组，基于公开 FC30/FC100 趋势外推，不代表 DJI 官方公开参数。"
+  },
+  "payload": {
+    "mass_kg": 220,
+    "inertia_kgm2": [
+      29,
+      27,
+      34
+    ],
+    "attach_points_body_m": [
+      [
+        1.1,
+        0.85,
+        0
+      ],
+      [
+        1.1,
+        -0.85,
+        0
+      ],
+      [
+        -1.1,
+        0.85,
+        0
+      ],
+      [
+        -1.1,
+        -0.85,
+        0
+      ]
+    ]
+  },
+  "cables": {
+    "length_m": 3.2,
+    "min_tension_n": 20,
+    "max_tension_n": 1550,
+    "damping_gain": 0.28
+  },
+  "formation": {
+    "type": "rectangle",
+    "anchors_body_m": [
+      [
+        2.8,
+        1.8,
+        3.2
+      ],
+      [
+        2.8,
+        -1.8,
+        3.2
+      ],
+      [
+        -2.8,
+        1.8,
+        3.2
+      ],
+      [
+        -2.8,
+        -1.8,
+        3.2
+      ]
+    ]
+  },
+  "controller": {
+    "payload_tracking": "geometric_pd",
+    "tension_allocator": "qp_weighted",
+    "vehicle_tracking": "geometric_position",
+    "anti_swing_mode": "blf_like",
+    "gains": {
+      "payload_position_kp": [
+        2.4,
+        2.4,
+        3.2
+      ],
+      "payload_position_kd": [
+        1.9,
+        1.9,
+        2.5
+      ],
+      "payload_attitude_kp": [
+        1.2,
+        1.2,
+        0.9
+      ],
+      "payload_attitude_kd": [
+        0.7,
+        0.7,
+        0.5
+      ],
+      "swing_kp": 1.35,
+      "swing_kd": 0.8,
+      "vehicle_position_kp": [
+        4.5,
+        4.5,
+        5.1
+      ],
+      "vehicle_position_kd": [
+        3,
+        3,
+        3.4
+      ]
+    }
+  },
+  "disturbance": {
+    "wind_mode": "gust",
+    "wind_base_mps": [
+      1.5,
+      1,
+      0
+    ],
+    "gust_schedule": [
+      {
+        "t_start_s": 6,
+        "t_end_s": 10,
+        "vector_mps": [
+          4,
+          2,
+          0
+        ]
+      },
+      {
+        "t_start_s": 16,
+        "t_end_s": 19,
+        "vector_mps": [
+          -3,
+          1,
+          0
+        ]
+      }
+    ],
+    "sensor_noise_std": {
+      "position_m": 0.01,
+      "velocity_mps": 0.025
+    },
+    "comm_delay_s": 0.08
+  },
+  "faults": {
+    "enabled": true,
+    "events": {
+      "type": "thrust_derate",
+      "vehicle_index": 2,
+      "t_start_s": 12,
+      "t_end_s": 24,
+      "scale": 0.72
+    }
+  },
+  "solver": {
+    "t_start_s": 0,
+    "t_end_s": 30,
+    "dt_s": 0.05,
+    "integrator": "rk4"
+  },
+  "reference": {
+    "profile": "s_curve_transport",
+    "waypoints": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        2.5
+      ],
+      [
+        10,
+        0,
+        2.5
+      ],
+      [
+        18,
+        4,
+        2.8
+      ],
+      [
+        26,
+        -3,
+        2.6
+      ]
+    ],
+    "heading_mode": "path_tangent"
+  },
+  "outputs": {
+    "export_csv": true,
+    "export_metrics_json": true,
+    "export_animation": false,
+    "figure_style": "cn_paper"
+  }
+}

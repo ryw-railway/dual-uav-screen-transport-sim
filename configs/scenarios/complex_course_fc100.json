@@ -1,0 +1,18 @@
+{
+  "_comment": "FC100 重载复杂路线综合演示。包含转弯、高度变化、风扰和障碍物，用于综合性能评估。",
+  "meta": {"name": "complex_course_fc100", "description": "FC100 重载复杂路线综合测试，覆盖转弯、高度变化、风扰和障碍物穿越。", "preset_family": "fc100_public", "random_seed": 57, "role": "scenario_test", "status": "current", "recommended": false, "display_name": "FC100 复杂路线测试"},
+  "vehicle": {"preset": "fc100_public", "count": 4, "dynamics": {"enabled": true, "max_tilt_rad": 0.46, "max_body_rate_rads": [2.0, 2.0, 1.4], "attitude_damping": 0.18}},
+  "payload": {"mass_kg": 115.0, "inertia_kgm2": [18.0, 16.0, 21.0], "attach_points_body_m": [[0.95, 0.7, 0.0], [0.95, -0.7, 0.0], [-0.95, 0.7, 0.0], [-0.95, -0.7, 0.0]]},
+  "cables": {"length_m": 2.8, "min_tension_n": 15.0, "max_tension_n": 980.0, "damping_gain": 0.26},
+  "formation": {"type": "rectangle", "anchors_body_m": [[2.2, 1.4, 2.8], [2.2, -1.4, 2.8], [-2.2, 1.4, 2.8], [-2.2, -1.4, 2.8]]},
+  "controller": {
+    "payload_tracking": "geometric_pd", "tension_allocator": "qp_weighted", "vehicle_tracking": "cascaded_6dof", "anti_swing_mode": "blf_like",
+    "gains": {"payload_position_kp": [2.1, 2.1, 2.8], "payload_position_kd": [1.7, 1.7, 2.1], "payload_attitude_kp": [1.1, 1.1, 0.7], "payload_attitude_kd": [0.6, 0.6, 0.4], "swing_kp": 1.2, "swing_kd": 0.72, "vehicle_position_kp": [4.1, 4.1, 4.7], "vehicle_position_kd": [2.7, 2.7, 3.0], "vehicle_attitude_kp": [5.6, 5.6, 3.0], "vehicle_rate_kd": [2.0, 2.0, 1.0]}
+  },
+  "disturbance": {"wind_mode": "gust", "wind_base_mps": [1.2, 0.6, 0.0], "gust_schedule": [{"t_start_s": 8.0, "t_end_s": 11.0, "vector_mps": [3.0, 1.0, 0.0]}, {"t_start_s": 18.0, "t_end_s": 21.0, "vector_mps": [-2.2, 1.4, 0.0]}], "sensor_noise_std": {"position_m": 0.008, "velocity_mps": 0.02}, "comm_delay_s": 0.06},
+  "faults": {"enabled": false, "events": []},
+  "solver": {"t_start_s": 0.0, "t_end_s": 32.0, "dt_s": 0.05, "integrator": "rk4"},
+  "reference": {"profile": "s_curve_transport", "waypoints": [[0.0, 0.0, 0.0], [0.0, 0.0, 2.0], [8.0, 0.0, 2.0], [12.0, 6.0, 2.5], [20.0, 2.0, 2.2], [24.0, -4.0, 2.0]], "heading_mode": "path_tangent"},
+  "scene": {"obstacles": [{"type": "box", "center_m": [10.0, 3.0, 1.2], "size_m": [1.0, 2.0, 2.4]}, {"type": "slit_gate", "center_m": [18.0, -1.0, 2.1], "normal_axis": "x", "half_width_m": 2.0, "half_height_m": 2.0, "plane_tolerance_m": 1.0}]},
+  "outputs": {"export_csv": true, "export_metrics_json": true, "export_animation": true, "figure_style": "cn_paper"}
+}

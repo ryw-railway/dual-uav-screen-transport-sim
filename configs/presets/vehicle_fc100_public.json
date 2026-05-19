@@ -1,0 +1,10 @@
+{
+  "preset": "fc100_public",
+  "mass_kg": 68.0,
+  "inertia_kgm2": [18.0, 18.0, 29.0],
+  "max_total_thrust_n": 2850.0,
+  "max_body_torque_nm": [340.0, 340.0, 170.0],
+  "actuator_time_constant_s": 0.1,
+  "drag_coeff_linear": 0.18,
+  "energy_proxy_gain": 1.35
+}

@@ -1,0 +1,49 @@
+{
+  "runs": [
+    {
+      "scenario": "hover_lift_fc30",
+      "max_payload_tracking_error_m": 0.030424118364596877,
+      "rms_payload_tracking_error_m": 0.02716202448500588,
+      "max_swing_deg": 11.432880773042953,
+      "terminal_swing_deg": 1.661738203144392,
+      "mean_swing_deg": 2.1531644154388037,
+      "final_altitude_m": 1.4993055465086562,
+      "tension_balance_index": 0.9956524509229739,
+      "vehicle_saturation_rate": 0.0,
+      "energy_proxy_total": 8.779471306689214,
+      "disturbance_recovery_time_s": 0.0,
+      "min_formation_spacing_m": 2.96408254575404,
+      "fault_resilient_completion": 1.0
+    },
+    {
+      "scenario": "turn_transport_fc100",
+      "max_payload_tracking_error_m": 0.5361781489196901,
+      "rms_payload_tracking_error_m": 0.16427313982574732,
+      "max_swing_deg": 55.24428374029408,
+      "terminal_swing_deg": 51.61975308983519,
+      "mean_swing_deg": 48.07153553394844,
+      "final_altitude_m": 2.1997414818873295,
+      "tension_balance_index": 0.9721228487709646,
+      "vehicle_saturation_rate": 0.0,
+      "energy_proxy_total": 17.366644739308725,
+      "disturbance_recovery_time_s": 0.0,
+      "min_formation_spacing_m": 4.226444964048662,
+      "fault_resilient_completion": 1.0
+    },
+    {
+      "scenario": "fault_derate_fc200_hypothesis",
+      "max_payload_tracking_error_m": 0.5697174000721018,
+      "rms_payload_tracking_error_m": 0.18189034597690865,
+      "max_swing_deg": 56.168900717404306,
+      "terminal_swing_deg": 51.84900817986265,
+      "mean_swing_deg": 49.607509144093264,
+      "final_altitude_m": 2.600500620492384,
+      "tension_balance_index": 0.9668555076963679,
+      "vehicle_saturation_rate": 0.0,
+      "energy_proxy_total": 22.089974243402406,
+      "disturbance_recovery_time_s": 0.0,
+      "min_formation_spacing_m": 5.423540194145988,
+      "fault_resilient_completion": 1.0
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "scenario": "hover_lift_fc30",
+  "preset": "fc30_public",
+  "output_dir": "E:\\阮景\\科研\\大创\\多机协同吊运理论与应用\\大疆FC200四机编队协同\\outputs\\python_mirror_no_export_smoke",
+  "metrics": {
+    "max_payload_tracking_error_m": 0.030424118364596877,
+    "rms_payload_tracking_error_m": 0.02716202448500588,
+    "max_swing_deg": 11.432880773042953,
+    "terminal_swing_deg": 1.661738203144392,
+    "mean_swing_deg": 2.1531644154388037,
+    "final_altitude_m": 1.4993055465086562,
+    "tension_balance_index": 0.9956524509229739,
+    "vehicle_saturation_rate": 0.0,
+    "energy_proxy_total": 8.779471306689214,
+    "disturbance_recovery_time_s": 0.0,
+    "min_formation_spacing_m": 2.96408254575404,
+    "fault_resilient_completion": 1.0
+  }
+}

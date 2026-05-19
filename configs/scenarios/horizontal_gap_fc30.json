@@ -1,0 +1,107 @@
+{
+  "_comment": "FC30 水平狭缝穿越测试。参考 Science Robotics 2025 水平间隙实验，用上下障碍板形成高度受限通道，验证载荷运输过程中的垂向净距和稳定到点能力。",
+  "meta": {
+    "name": "horizontal_gap_fc30",
+    "description": "FC30 四机水平狭缝穿越测试，验证上下障碍形成的低矮通道、垂向净距和终点稳定性。",
+    "preset_family": "fc30_public",
+    "random_seed": 61,
+    "role": "scenario_test",
+    "status": "current",
+    "recommended": false,
+    "display_name": "FC30 水平狭缝穿越测试"
+  },
+  "vehicle": {
+    "preset": "fc30_public",
+    "count": 4,
+    "dynamics": {
+      "enabled": true,
+      "max_tilt_rad": 0.48,
+      "max_body_rate_rads": [2.2, 2.2, 1.5],
+      "max_velocity_mps": 2.2,
+      "max_accel_mps2": 1.4,
+      "attitude_damping": 0.16,
+      "min_uav_separation_m": 0.8,
+      "min_payload_clearance_m": 0.45
+    }
+  },
+  "payload": {
+    "mass_kg": 28.0,
+    "shape": "box",
+    "size_m": [0.9, 0.6, 0.35],
+    "inertia_kgm2": [2.1, 2.5, 3.2],
+    "center_of_mass_body_m": [0.0, 0.0, 0.0],
+    "linear_damping": [0.12, 0.12, 0.08],
+    "angular_damping": [0.22, 0.22, 0.18],
+    "attach_points_body_m": [[0.45, 0.30, 0.18], [0.45, -0.30, 0.18], [-0.45, 0.30, 0.18], [-0.45, -0.30, 0.18]]
+  },
+  "cables": {
+    "length_m": 1.8,
+    "min_tension_n": 10.0,
+    "max_tension_n": 460.0,
+    "damping_gain": 0.22
+  },
+  "formation": {
+    "type": "rectangle",
+    "anchors_body_m": [[1.15, 0.85, 1.75], [1.15, -0.85, 1.75], [-1.15, 0.85, 1.75], [-1.15, -0.85, 1.75]]
+  },
+  "controller": {
+    "payload_tracking": "geometric_pd",
+    "tension_allocator": "qp_weighted",
+    "vehicle_tracking": "cascaded_6dof",
+    "anti_swing_mode": "blf_like",
+    "gains": {
+      "payload_position_kp": [1.8, 1.8, 2.5],
+      "payload_position_kd": [1.4, 1.4, 1.8],
+      "payload_attitude_kp": [1.0, 1.0, 0.65],
+      "payload_attitude_kd": [0.55, 0.55, 0.35],
+      "swing_kp": 1.0,
+      "swing_kd": 0.62,
+      "vehicle_position_kp": [3.7, 3.7, 4.4],
+      "vehicle_position_kd": [2.4, 2.4, 2.8],
+      "vehicle_attitude_kp": [5.2, 5.2, 2.8],
+      "vehicle_rate_kd": [1.8, 1.8, 0.9]
+    }
+  },
+  "disturbance": {
+    "wind_mode": "gust",
+    "wind_base_mps": [0.3, 0.0, 0.0],
+    "gust_schedule": [{"t_start_s": 7.0, "t_end_s": 9.0, "vector_mps": [0.9, 0.2, 0.0]}],
+    "sensor_noise_std": {"position_m": 0.004, "velocity_mps": 0.01},
+    "comm_delay_s": 0.02
+  },
+  "faults": {"enabled": false, "events": []},
+  "solver": {
+    "t_start_s": 0.0,
+    "t_end_s": 24.0,
+    "max_t_end_s": 42.0,
+    "dt_s": 0.05,
+    "integrator": "rk4",
+    "stop_condition": "payload_settled_at_final",
+    "terminal_position_tolerance_m": 0.35,
+    "terminal_speed_tolerance_mps": 0.22,
+    "terminal_attitude_tolerance_rad": 0.22,
+    "terminal_hold_s": 1.5
+  },
+  "reference": {
+    "profile": "s_curve_transport",
+    "max_speed_mps": 0.50,
+    "max_accel_mps2": 0.30,
+    "max_jerk_mps3": 0.16,
+    "corner_blend_fraction": 0.30,
+    "waypoints": [[-4.0, 0.0, 0.0], [-4.0, 0.0, 1.35], [-1.0, 0.0, 1.35], [2.0, 0.0, 1.35], [5.5, 0.0, 1.35]],
+    "heading_mode": "path_tangent"
+  },
+  "scene": {
+    "obstacles": [
+      {"type": "box", "center_m": [1.0, 0.0, 2.05], "size_m": [1.4, 3.2, 0.7]},
+      {"type": "box", "center_m": [1.0, 0.0, 0.45], "size_m": [1.4, 3.2, 0.7]}
+    ]
+  },
+  "outputs": {
+    "export_csv": true,
+    "export_metrics_json": true,
+    "export_animation": true,
+    "figure_style": "cn_paper"
+  }
+}
+

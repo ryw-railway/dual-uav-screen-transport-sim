@@ -1,0 +1,30 @@
+{
+  "scenario": "yaw_spin_transport_fc30",
+  "preset": "fc30_public",
+  "output_dir": "outputs\\v2_yaw_spin_smoke",
+  "metrics": {
+    "max_payload_tracking_error_m": 0.39956845251519452,
+    "rms_payload_tracking_error_m": 0.21213401267244389,
+    "final_payload_tracking_error_m": 0.28696931170232959,
+    "max_swing_deg": 11.445120446766047,
+    "terminal_swing_deg": 1.2793001336284744,
+    "mean_swing_deg": 1.3251161202591641,
+    "final_altitude_m": 1.5999981044369702,
+    "tension_balance_index": 0.97027414934573353,
+    "vehicle_saturation_rate": 0,
+    "peak_vehicle_thrust_ratio": 0.34885972281515509,
+    "mean_vehicle_thrust_ratio": 0.34302644500143886,
+    "vehicle_saturation_duration_s": 0,
+    "energy_proxy_total": 10.378647173118448,
+    "min_formation_spacing_m": 2.7640440936849893,
+    "fault_resilient_completion": 1,
+    "min_tension_n": 76.944939128211288,
+    "max_tension_n": 89.991305742232925,
+    "tension_violation_count": 0,
+    "settling_time_s": 22,
+    "max_vehicle_attitude_error_deg": 35.9916083683795,
+    "max_vehicle_body_rate_rads": 0.4991017135681175,
+    "min_obstacle_clearance_m": null,
+    "disturbance_recovery_time_s": 0
+  }
+}

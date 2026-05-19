@@ -1,0 +1,27 @@
+{
+  "scenario": "hover_lift_fc30",
+  "preset": "fc30_public",
+  "output_dir": "outputs\\matlab_smoke_acceptance",
+  "metrics": {
+    "max_payload_tracking_error_m": 0.030154089590500213,
+    "rms_payload_tracking_error_m": 0.027507089266885956,
+    "final_payload_tracking_error_m": 0.02820643527448621,
+    "max_swing_deg": 11.446245209086459,
+    "terminal_swing_deg": 1.6617892603867421,
+    "mean_swing_deg": 2.1667422638130449,
+    "final_altitude_m": 1.499301489508861,
+    "tension_balance_index": 0.99563759044428624,
+    "vehicle_saturation_rate": 0,
+    "peak_vehicle_thrust_ratio": 0.34936210872058321,
+    "mean_vehicle_thrust_ratio": 0.34864476578163717,
+    "vehicle_saturation_duration_s": 0,
+    "energy_proxy_total": 8.7761444724989648,
+    "min_formation_spacing_m": 2.9640405601399467,
+    "fault_resilient_completion": 1,
+    "min_tension_n": 92.539068463461248,
+    "max_tension_n": 94.490956292811433,
+    "tension_violation_count": 0,
+    "settling_time_s": 0,
+    "disturbance_recovery_time_s": 0
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "scenario": "turn_transport_fc100_lqr",
+  "preset": "fc100_public",
+  "output_dir": "outputs\\research_suite_acceptance\\turn_transport_fc100_lqr",
+  "metrics": {
+    "max_payload_tracking_error_m": 0.531626218682528,
+    "rms_payload_tracking_error_m": 0.15443487846058271,
+    "final_payload_tracking_error_m": 0.05524773766907403,
+    "max_swing_deg": 13.928046970652783,
+    "terminal_swing_deg": 3.5737831691066058,
+    "mean_swing_deg": 4.7151924853551623,
+    "final_altitude_m": 2.1997403359493366,
+    "tension_balance_index": 0.97780272643912325,
+    "vehicle_saturation_rate": 0,
+    "peak_vehicle_thrust_ratio": 0.35063252652755011,
+    "mean_vehicle_thrust_ratio": 0.3382219513219305,
+    "vehicle_saturation_duration_s": 0,
+    "energy_proxy_total": 17.328263345829566,
+    "min_formation_spacing_m": 4.3562437499581437,
+    "fault_resilient_completion": 1,
+    "min_tension_n": 259.85048580115767,
+    "max_tension_n": 322.72082771978,
+    "tension_violation_count": 0,
+    "settling_time_s": 20.9,
+    "disturbance_recovery_time_s": 17
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "scenario": "hover_lift_fc30",
+  "config_path": "configs\\scenarios\\hover_lift_fc30.json",
+  "output_dir": "outputs\\solver_compare_smoke",
+  "metric_delta": {
+    "disturbance_recovery_time_s": 0,
+    "energy_proxy_total": -0.0033268341902488174,
+    "fault_resilient_completion": 0,
+    "final_altitude_m": -4.0569997952211168E-6,
+    "max_payload_tracking_error_m": -0.00027002877409666379,
+    "max_swing_deg": 0.013364436043506345,
+    "mean_swing_deg": 0.013577848374241253,
+    "min_formation_spacing_m": -4.1985614093409396E-5,
+    "rms_payload_tracking_error_m": 0.00034506478188007714,
+    "tension_balance_index": -1.4860478687706014E-5,
+    "terminal_swing_deg": 5.105724235021647E-5,
+    "vehicle_saturation_rate": 0
+  }
+}

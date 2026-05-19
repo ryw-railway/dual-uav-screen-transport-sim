@@ -1,0 +1,27 @@
+{
+  "scenario": "hover_lift_fc30_blf_like",
+  "preset": "fc30_public",
+  "output_dir": "outputs\\research_suite_acceptance\\hover_lift_fc30_blf_like",
+  "metrics": {
+    "max_payload_tracking_error_m": 0.032872524648614704,
+    "rms_payload_tracking_error_m": 0.028010876528632867,
+    "final_payload_tracking_error_m": 0.028503331420674613,
+    "max_swing_deg": 11.453807684665888,
+    "terminal_swing_deg": 1.96081992485774,
+    "mean_swing_deg": 2.6889028278745903,
+    "final_altitude_m": 1.499301489508861,
+    "tension_balance_index": 0.99557484779761118,
+    "vehicle_saturation_rate": 0,
+    "peak_vehicle_thrust_ratio": 0.34938004377576304,
+    "mean_vehicle_thrust_ratio": 0.34864497710971742,
+    "vehicle_saturation_duration_s": 0,
+    "energy_proxy_total": 8.7761552615240532,
+    "min_formation_spacing_m": 2.9640168019222233,
+    "fault_resilient_completion": 1,
+    "min_tension_n": 92.488757389597581,
+    "max_tension_n": 94.491081498570182,
+    "tension_violation_count": 0,
+    "settling_time_s": 0,
+    "disturbance_recovery_time_s": 0
+  }
+}

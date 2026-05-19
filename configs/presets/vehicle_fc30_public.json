@@ -1,0 +1,10 @@
+{
+  "preset": "fc30_public",
+  "mass_kg": 42.0,
+  "inertia_kgm2": [8.0, 8.0, 13.5],
+  "max_total_thrust_n": 1450.0,
+  "max_body_torque_nm": [180.0, 180.0, 95.0],
+  "actuator_time_constant_s": 0.08,
+  "drag_coeff_linear": 0.14,
+  "energy_proxy_gain": 1.0
+}

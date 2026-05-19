@@ -1,0 +1,18 @@
+{
+  "_comment": "FC30 偏航旋转测试。载荷在运输过程中绕 Z 轴旋转，验证姿态/航向变化下的控制跟踪。",
+  "meta": {"name": "yaw_spin_transport_fc30", "description": "FC30 四机运输过程中的协同偏航旋转测试，验证载荷航向变化下的跟踪稳定性。", "preset_family": "fc30_public", "random_seed": 31, "role": "scenario_test", "status": "current", "recommended": false, "display_name": "FC30 偏航旋转测试"},
+  "vehicle": {"preset": "fc30_public", "count": 4, "dynamics": {"enabled": true, "max_tilt_rad": 0.5, "max_body_rate_rads": [2.4, 2.4, 2.0], "attitude_damping": 0.14}},
+  "payload": {"mass_kg": 34.0, "inertia_kgm2": [4.0, 4.0, 5.5], "attach_points_body_m": [[0.6, 0.45, 0.0], [0.6, -0.45, 0.0], [-0.6, 0.45, 0.0], [-0.6, -0.45, 0.0]]},
+  "cables": {"length_m": 2.2, "min_tension_n": 10.0, "max_tension_n": 520.0, "damping_gain": 0.2},
+  "formation": {"type": "rectangle", "anchors_body_m": [[1.4, 1.0, 2.2], [1.4, -1.0, 2.2], [-1.4, 1.0, 2.2], [-1.4, -1.0, 2.2]]},
+  "controller": {
+    "payload_tracking": "geometric_pd", "tension_allocator": "qp_weighted", "vehicle_tracking": "cascaded_6dof", "anti_swing_mode": "lqr",
+    "gains": {"payload_position_kp": [1.7, 1.7, 2.4], "payload_position_kd": [1.3, 1.3, 1.8], "payload_attitude_kp": [0.9, 0.9, 0.6], "payload_attitude_kd": [0.5, 0.5, 0.3], "swing_kp": 0.9, "swing_kd": 0.55, "vehicle_position_kp": [3.6, 3.6, 4.2], "vehicle_position_kd": [2.4, 2.4, 2.7], "vehicle_attitude_kp": [5.0, 5.0, 3.0], "vehicle_rate_kd": [1.7, 1.7, 1.0]}
+  },
+  "disturbance": {"wind_mode": "steady", "wind_base_mps": [0.4, 0.2, 0.0], "gust_schedule": [], "sensor_noise_std": {"position_m": 0.004, "velocity_mps": 0.01}, "comm_delay_s": 0.0},
+  "faults": {"enabled": false, "events": []},
+  "solver": {"t_start_s": 0.0, "t_end_s": 22.0, "dt_s": 0.05, "integrator": "rk4"},
+  "reference": {"profile": "s_curve_transport", "waypoints": [[0.0, 0.0, 0.0], [0.0, 0.0, 1.5], [6.0, 0.0, 1.6], [10.0, 4.0, 1.6]], "heading_mode": "spin", "yaw_rate_rads": 0.28},
+  "scene": {"obstacles": []},
+  "outputs": {"export_csv": true, "export_metrics_json": true, "export_animation": true, "figure_style": "cn_paper"}
+}

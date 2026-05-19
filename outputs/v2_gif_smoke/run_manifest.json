@@ -1,0 +1,30 @@
+{
+  "scenario": "slit_passage_fc30",
+  "preset": "fc30_public",
+  "output_dir": "outputs\\v2_gif_smoke",
+  "metrics": {
+    "max_payload_tracking_error_m": 6.2849306618043235,
+    "rms_payload_tracking_error_m": 4.7438256249465915,
+    "final_payload_tracking_error_m": 5.1632897567599114,
+    "max_swing_deg": 11.467198669040004,
+    "terminal_swing_deg": 8.9153288015131977,
+    "mean_swing_deg": 10.45810843756847,
+    "final_altitude_m": 0.74186311721494624,
+    "tension_balance_index": 0.64032485126929317,
+    "vehicle_saturation_rate": 0,
+    "peak_vehicle_thrust_ratio": 0.43762831694148552,
+    "mean_vehicle_thrust_ratio": 0.39505192165790631,
+    "vehicle_saturation_duration_s": 0,
+    "energy_proxy_total": 0.15715304457796431,
+    "min_formation_spacing_m": 2.3639747329040892,
+    "fault_resilient_completion": 0,
+    "min_tension_n": 10,
+    "max_tension_n": 101.53293309082923,
+    "tension_violation_count": 0,
+    "settling_time_s": 0.2,
+    "max_vehicle_attitude_error_deg": 27.516328490517029,
+    "max_vehicle_body_rate_rads": 0.057573660405793363,
+    "min_obstacle_clearance_m": 0.43828084765278574,
+    "disturbance_recovery_time_s": 0
+  }
+}

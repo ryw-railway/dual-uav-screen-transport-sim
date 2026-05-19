@@ -1,0 +1,14 @@
+{
+  "max_payload_tracking_error_m": 0.5697174000721018,
+  "rms_payload_tracking_error_m": 0.18189034597690865,
+  "max_swing_deg": 56.168900717404306,
+  "terminal_swing_deg": 51.84900817986265,
+  "mean_swing_deg": 49.607509144093264,
+  "final_altitude_m": 2.600500620492384,
+  "tension_balance_index": 0.9668555076963679,
+  "vehicle_saturation_rate": 0.0,
+  "energy_proxy_total": 22.089974243402406,
+  "disturbance_recovery_time_s": 0.0,
+  "min_formation_spacing_m": 5.423540194145988,
+  "fault_resilient_completion": 1.0
+}

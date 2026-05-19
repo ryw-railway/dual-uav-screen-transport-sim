@@ -1,0 +1,176 @@
+{
+  "meta": {
+    "name": "hover_lift_fc30_none",
+    "description": "四机对称起吊与悬停稳态验证",
+    "preset_family": "fc30_public",
+    "random_seed": 7,
+    "base_scenario": "hover_lift_fc30",
+    "research_suite_factor": "anti_swing_mode"
+  },
+  "vehicle": {
+    "preset": "fc30_public",
+    "count": 4,
+    "mass_kg": 42,
+    "inertia_kgm2": [
+      8,
+      8,
+      13.5
+    ],
+    "max_total_thrust_n": 1450,
+    "max_body_torque_nm": [
+      180,
+      180,
+      95
+    ],
+    "actuator_time_constant_s": 0.08,
+    "drag_coeff_linear": 0.14,
+    "energy_proxy_gain": 1
+  },
+  "payload": {
+    "mass_kg": 38,
+    "inertia_kgm2": [
+      4.4,
+      4.2,
+      5.8
+    ],
+    "attach_points_body_m": [
+      [
+        0.6,
+        0.45,
+        0
+      ],
+      [
+        0.6,
+        -0.45,
+        0
+      ],
+      [
+        -0.6,
+        0.45,
+        0
+      ],
+      [
+        -0.6,
+        -0.45,
+        0
+      ]
+    ]
+  },
+  "cables": {
+    "length_m": 2.2,
+    "min_tension_n": 10,
+    "max_tension_n": 520,
+    "damping_gain": 0.18
+  },
+  "formation": {
+    "type": "rectangle",
+    "anchors_body_m": [
+      [
+        1.5,
+        1.1,
+        2.2
+      ],
+      [
+        1.5,
+        -1.1,
+        2.2
+      ],
+      [
+        -1.5,
+        1.1,
+        2.2
+      ],
+      [
+        -1.5,
+        -1.1,
+        2.2
+      ]
+    ]
+  },
+  "controller": {
+    "payload_tracking": "geometric_pd",
+    "tension_allocator": "qp_weighted",
+    "vehicle_tracking": "geometric_position",
+    "anti_swing_mode": "none",
+    "gains": {
+      "payload_position_kp": [
+        1.8,
+        1.8,
+        2.4
+      ],
+      "payload_position_kd": [
+        1.4,
+        1.4,
+        1.8
+      ],
+      "payload_attitude_kp": [
+        0.9,
+        0.9,
+        0.6
+      ],
+      "payload_attitude_kd": [
+        0.5,
+        0.5,
+        0.3
+      ],
+      "swing_kp": 0.9,
+      "swing_kd": 0.55,
+      "vehicle_position_kp": [
+        3.6,
+        3.6,
+        4.2
+      ],
+      "vehicle_position_kd": [
+        2.4,
+        2.4,
+        2.6
+      ]
+    }
+  },
+  "disturbance": {
+    "wind_mode": "steady",
+    "wind_base_mps": [
+      0.8,
+      0,
+      0
+    ],
+    "gust_schedule": [],
+    "sensor_noise_std": {
+      "position_m": 0.005,
+      "velocity_mps": 0.01
+    },
+    "comm_delay_s": 0
+  },
+  "faults": {
+    "enabled": false,
+    "events": []
+  },
+  "solver": {
+    "t_start_s": 0,
+    "t_end_s": 18,
+    "dt_s": 0.05,
+    "integrator": "rk4"
+  },
+  "reference": {
+    "profile": "lift_hover",
+    "waypoints": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1.5
+      ]
+    ],
+    "heading_mode": "fixed"
+  },
+  "outputs": {
+    "export_csv": true,
+    "export_metrics_json": true,
+    "export_animation": false,
+    "figure_style": "cn_paper"
+  }
+}

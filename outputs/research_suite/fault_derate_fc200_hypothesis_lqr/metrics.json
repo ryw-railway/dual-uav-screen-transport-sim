@@ -1,0 +1,22 @@
+{
+  "max_payload_tracking_error_m": 0.566826138879082,
+  "rms_payload_tracking_error_m": 0.25717110080606936,
+  "final_payload_tracking_error_m": 0.29811020003926242,
+  "max_swing_deg": 22.091440727782039,
+  "terminal_swing_deg": 6.2049445337143583,
+  "mean_swing_deg": 7.4792691720646909,
+  "final_altitude_m": 2.5959862292280773,
+  "tension_balance_index": 0.96401690001304441,
+  "vehicle_saturation_rate": 0,
+  "peak_vehicle_thrust_ratio": 0.44424520152235819,
+  "mean_vehicle_thrust_ratio": 0.32718316892594074,
+  "vehicle_saturation_duration_s": 0,
+  "energy_proxy_total": 22.149316390163076,
+  "min_formation_spacing_m": 5.5305976921023854,
+  "fault_resilient_completion": 1,
+  "min_tension_n": 478.99255636408452,
+  "max_tension_n": 600.33615311277777,
+  "tension_violation_count": 0,
+  "settling_time_s": 30,
+  "disturbance_recovery_time_s": 19
+}

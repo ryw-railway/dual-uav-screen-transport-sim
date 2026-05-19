@@ -1,0 +1,136 @@
+{
+  "_comment": "FC200 科研假设参数下四机协同吊运 100kg 箱体。四角吊索 + 自稳优先控制 + qp_weighted 分配器。当前最新主线演示场景。",
+  "meta": {
+    "name": "fc200_box_lift_100kg",
+    "description": "FC200 科研假设参数下四机协同吊运 100 kg 箱体，采用上表面四角挂点和自稳优先控制。",
+    "preset_family": "fc200_hypothesis",
+    "random_seed": 202,
+    "role": "primary_demo",
+    "status": "current",
+    "recommended": true,
+    "display_name": "FC200 100kg箱体吊运（推荐）"
+  },
+  "vehicle": {
+    "preset": "fc200_hypothesis",
+    "count": 4,
+    "dynamics": {
+      "enabled": true,
+      "max_tilt_rad": 0.34906585,
+      "max_body_rate_rads": [2.0, 2.0, 1.4],
+      "max_velocity_mps": 4.0,
+      "max_accel_mps2": 2.5,
+      "attitude_damping": 0.18,
+      "min_uav_separation_m": 2.2,
+      "min_payload_clearance_m": 1.0
+    },
+    "visual": {
+      "radius_m": 0.85
+    }
+  },
+  "payload": {
+    "mass_kg": 100.0,
+    "shape": "box",
+    "size_m": [1.6, 1.2, 0.8],
+    "inertia_kgm2": [17.3333333333, 26.6666666667, 33.3333333333],
+    "center_of_mass_body_m": [0.0, 0.0, 0.0],
+    "linear_damping": [3.0, 3.0, 0.5],
+    "angular_damping": [1.0, 1.0, 0.7],
+    "attach_points_body_m": [
+      [0.8, 0.6, 0.4],
+      [0.8, -0.6, 0.4],
+      [-0.8, 0.6, 0.4],
+      [-0.8, -0.6, 0.4]
+    ]
+  },
+  "cables": {
+    "length_m": 4.0,
+    "min_tension_n": 20.0,
+    "max_tension_n": 1200.0,
+    "damping_gain": 0.24
+  },
+  "formation": {
+    "type": "rectangle",
+    "anchors_body_m": [
+      [2.6, 1.8, 3.4],
+      [2.6, -1.8, 3.4],
+      [-2.6, 1.8, 3.4],
+      [-2.6, -1.8, 3.4]
+    ]
+  },
+  "controller": {
+    "payload_tracking": "geometric_pd",
+    "tension_allocator": "qp_weighted",
+    "self_stabilize_enabled": true,
+    "vehicle_tracking": "px4_self_stabilized_load_transport",
+    "anti_swing_mode": "lqr",
+    "gains": {
+      "payload_position_kp": [0.8, 0.8, 2.0],
+      "payload_position_kd": [1.2, 1.2, 1.6],
+      "payload_control_accel_limit_mps2": [2.0, 2.0, 2.5],
+      "payload_attitude_kp": [5.0, 5.0, 2.5],
+      "payload_attitude_kd": [3.0, 3.0, 1.5],
+      "swing_kp": 1.1,
+      "swing_kd": 0.7,
+      "vehicle_position_kp": [1.5, 1.5, 3.0],
+      "vehicle_position_kd": [1.2, 1.2, 1.6],
+      "vehicle_velocity_kp": [1.2, 1.2, 2.0],
+      "vehicle_velocity_ki": [0.22, 0.22, 0.50],
+      "vehicle_attitude_kp": [7.0, 7.0, 3.5],
+      "vehicle_rate_kd": [2.5, 2.5, 1.1],
+      "vehicle_integral_limit": [1.5, 1.5, 1.0],
+      "load_position_lead_gain": [0.08, 0.08, 0.15],
+      "load_position_lead_limit_m": [0.4, 0.4, 0.3],
+      "load_velocity_follow_gain": 0.08
+    }
+  },
+  "disturbance": {
+    "wind_mode": "steady",
+    "wind_base_mps": [0.6, 0.2, 0.0],
+    "gust_schedule": [],
+    "sensor_noise_std": {
+      "position_m": 0.006,
+      "velocity_mps": 0.015
+    },
+    "comm_delay_s": 0.02
+  },
+  "faults": {
+    "enabled": false,
+    "events": []
+  },
+  "solver": {
+    "t_start_s": 0.0,
+    "t_end_s": 20.0,
+    "max_t_end_s": 80.0,
+    "dt_s": 0.05,
+    "integrator": "rk4",
+    "stop_condition": "payload_settled_at_final",
+    "terminal_position_tolerance_m": 0.5,
+    "terminal_speed_tolerance_mps": 0.25,
+    "terminal_attitude_tolerance_rad": 0.25,
+    "terminal_hold_s": 3.0
+  },
+  "reference": {
+    "profile": "s_curve_transport",
+    "planning_mode": "mass_inertia_conservative",
+    "payload_mass_speed_scale_enabled": true,
+    "max_speed_mps": 0.3,
+    "max_accel_mps2": 0.1,
+    "max_jerk_mps3": 0.05,
+    "corner_blend_fraction": 0.36,
+    "turn_speed_scale": 0.45,
+    "waypoints": [
+      [0.0, 0.0, 0.0],
+      [0.0, 0.0, 2.2],
+      [4.0, 0.0, 2.2],
+      [6.0, 1.5, 2.4]
+    ],
+    "heading_mode": "path_tangent"
+  },
+  "outputs": {
+    "export_csv": true,
+    "export_metrics_json": true,
+    "export_animation": true,
+    "recent_trail_duration_s": 2.0,
+    "figure_style": "cn_paper"
+  }
+}

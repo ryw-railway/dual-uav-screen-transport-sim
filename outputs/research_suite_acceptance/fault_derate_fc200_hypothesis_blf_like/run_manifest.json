@@ -1,0 +1,27 @@
+{
+  "scenario": "fault_derate_fc200_hypothesis_blf_like",
+  "preset": "fc200_hypothesis",
+  "output_dir": "outputs\\research_suite_acceptance\\fault_derate_fc200_hypothesis_blf_like",
+  "metrics": {
+    "max_payload_tracking_error_m": 0.59182651447343315,
+    "rms_payload_tracking_error_m": 0.268799680407548,
+    "final_payload_tracking_error_m": 0.27731577048635947,
+    "max_swing_deg": 56.449107153171909,
+    "terminal_swing_deg": 52.25912693867464,
+    "mean_swing_deg": 49.599418789586153,
+    "final_altitude_m": 2.5959862292280773,
+    "tension_balance_index": 0.96253020911363052,
+    "vehicle_saturation_rate": 0,
+    "peak_vehicle_thrust_ratio": 0.44424032774735706,
+    "mean_vehicle_thrust_ratio": 0.32718086133911267,
+    "vehicle_saturation_duration_s": 0,
+    "energy_proxy_total": 22.149327280848585,
+    "min_formation_spacing_m": 5.4226598996658915,
+    "fault_resilient_completion": 1,
+    "min_tension_n": 476.27162202280459,
+    "max_tension_n": 603.05645730244976,
+    "tension_violation_count": 0,
+    "settling_time_s": 30,
+    "disturbance_recovery_time_s": 0
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "preset": "fc200_hypothesis",
+  "mass_kg": 98.8,
+  "inertia_kgm2": [34.0, 34.0, 48.0],
+  "max_total_thrust_n": 4700.0,
+  "max_body_torque_nm": [520.0, 520.0, 250.0],
+  "actuator_time_constant_s": 0.12,
+  "drag_coeff_linear": 0.22,
+  "energy_proxy_gain": 1.7,
+  "source_note": "FC200 public-facing constraints used here: about 200 kg single-aircraft payload class and about 600 kg four-aircraft cooperative payload class. Complete propulsion, inertia, torque, and flight-controller parameters are not publicly available.",
+  "derived_note": "mass_kg follows the project reference value for FC200 empty aircraft mass. max_total_thrust_n, inertia_kgm2, max_body_torque_nm, actuator_time_constant_s, drag_coeff_linear, and energy_proxy_gain are engineering hypothesis values for MATLAB research simulation, not official DJI specifications."
+}

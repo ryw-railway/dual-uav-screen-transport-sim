@@ -1,0 +1,205 @@
+{
+  "meta": {
+    "name": "turn_transport_fc100_lqr",
+    "description": "四机重载转弯运输与阵风扰动对比",
+    "preset_family": "fc100_public",
+    "random_seed": 21,
+    "base_scenario": "turn_transport_fc100",
+    "research_suite_factor": "anti_swing_mode"
+  },
+  "vehicle": {
+    "preset": "fc100_public",
+    "count": 4,
+    "mass_kg": 68,
+    "inertia_kgm2": [
+      18,
+      18,
+      29
+    ],
+    "max_total_thrust_n": 2850,
+    "max_body_torque_nm": [
+      340,
+      340,
+      170
+    ],
+    "actuator_time_constant_s": 0.1,
+    "drag_coeff_linear": 0.18,
+    "energy_proxy_gain": 1.35
+  },
+  "payload": {
+    "mass_kg": 120,
+    "inertia_kgm2": [
+      18,
+      16,
+      21
+    ],
+    "attach_points_body_m": [
+      [
+        0.95,
+        0.7,
+        0
+      ],
+      [
+        0.95,
+        -0.7,
+        0
+      ],
+      [
+        -0.95,
+        0.7,
+        0
+      ],
+      [
+        -0.95,
+        -0.7,
+        0
+      ]
+    ]
+  },
+  "cables": {
+    "length_m": 2.8,
+    "min_tension_n": 15,
+    "max_tension_n": 980,
+    "damping_gain": 0.24
+  },
+  "formation": {
+    "type": "rectangle",
+    "anchors_body_m": [
+      [
+        2.2,
+        1.4,
+        2.8
+      ],
+      [
+        2.2,
+        -1.4,
+        2.8
+      ],
+      [
+        -2.2,
+        1.4,
+        2.8
+      ],
+      [
+        -2.2,
+        -1.4,
+        2.8
+      ]
+    ]
+  },
+  "controller": {
+    "payload_tracking": "geometric_pd",
+    "tension_allocator": "qp_weighted",
+    "vehicle_tracking": "geometric_position",
+    "anti_swing_mode": "lqr",
+    "gains": {
+      "payload_position_kp": [
+        2.2,
+        2.2,
+        2.9
+      ],
+      "payload_position_kd": [
+        1.8,
+        1.8,
+        2.2
+      ],
+      "payload_attitude_kp": [
+        1.1,
+        1.1,
+        0.7
+      ],
+      "payload_attitude_kd": [
+        0.6,
+        0.6,
+        0.4
+      ],
+      "swing_kp": 1.2,
+      "swing_kd": 0.72,
+      "vehicle_position_kp": [
+        4,
+        4,
+        4.8
+      ],
+      "vehicle_position_kd": [
+        2.8,
+        2.8,
+        3.1
+      ]
+    }
+  },
+  "disturbance": {
+    "wind_mode": "gust",
+    "wind_base_mps": [
+      1.2,
+      0.6,
+      0
+    ],
+    "gust_schedule": [
+      {
+        "t_start_s": 8,
+        "t_end_s": 11,
+        "vector_mps": [
+          3.5,
+          1,
+          0
+        ]
+      },
+      {
+        "t_start_s": 15,
+        "t_end_s": 17,
+        "vector_mps": [
+          -2,
+          1.5,
+          0
+        ]
+      }
+    ],
+    "sensor_noise_std": {
+      "position_m": 0.008,
+      "velocity_mps": 0.02
+    },
+    "comm_delay_s": 0.06
+  },
+  "faults": {
+    "enabled": false,
+    "events": []
+  },
+  "solver": {
+    "t_start_s": 0,
+    "t_end_s": 28,
+    "dt_s": 0.05,
+    "integrator": "rk4"
+  },
+  "reference": {
+    "profile": "turn_transport",
+    "waypoints": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        2
+      ],
+      [
+        12,
+        0,
+        2
+      ],
+      [
+        12,
+        8,
+        2.2
+      ]
+    ],
+    "heading_mode": "path_tangent"
+  },
+  "outputs": {
+    "export_csv": true,
+    "export_metrics_json": true,
+    "export_animation": false,
+    "figure_style": "en_paper"
+  }
+}

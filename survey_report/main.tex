@@ -1,0 +1,654 @@
+\documentclass[UTF8,a4paper,12pt]{ctexart}
+\usepackage{geometry}
+\geometry{left=2.5cm,right=2.5cm,top=2.8cm,bottom=2.5cm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr}
+\usepackage{float}
+\usepackage[backend=biber,style=gb7714-2015,gbnamefmt=lowercase,sorting=none]{biblatex}
+\addbibresource{refs.bib}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!40!black,urlcolor=blue!40!black}
+\setlength{\parskip}{0.3em plus 0.1em minus 0.1em}
+\setlength{\parindent}{2em}
+\setlength{\headheight}{15pt}
+\linespread{1.18}
+\captionsetup{font=small,labelfont=bf}
+
+% ── Page style ──
+\fancypagestyle{main}{
+  \fancyhf{}
+  \fancyhead[LE]{\small\color{gray} 四机编队协同吊运控制技术调研}
+  \fancyhead[RO]{\small\color{gray} \leftmark}
+  \fancyfoot[C]{\thepage}
+  \renewcommand{\headrulewidth}{0.4pt}
+}
+\fancypagestyle{plain}{}
+
+\begin{document}
+
+% ═══════════════════════════════════════════
+%  COVER PAGE
+% ═══════════════════════════════════════════
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{4cm}
+\begin{center}
+  {\fontsize{26}{34}\selectfont\bfseries 多机协同吊运控制技术调研报告}
+
+  \vspace{1.2cm}
+  {\Large ——面向大疆 FC200 四机编队协同吊运的\\[0.3em]仿真与实机验证——}
+
+  \vspace{2.0cm}
+  {\large 阮耀威}
+
+  \vspace{0.8cm}
+  {\normalsize\color{gray} 2026 年 5 月}
+
+  \vfill
+  {\footnotesize\color{gray} 本报告基于 DJI 官方技术资料、学术文献数据库与开源项目仓库调研}
+\end{center}
+\end{titlepage}
+
+% ═══════════════════════════════════════════
+%  ABSTRACT
+% ═══════════════════════════════════════════
+\newpage
+\thispagestyle{empty}
+\vspace*{1.5cm}
+\begin{center}
+  {\LARGE\bfseries 摘\enspace 要}
+\end{center}
+\vspace{1.2em}
+
+\noindent\textbf{背景与目的} \quad
+大疆 FlyCart 200（FC200）于 2026 年 4 月发布，\textbf{单机最大载重 200 kg}、支持\textbf{最多四机编队联吊}（\textbf{最大载重 600 kg}），代表了当前工业级多旋翼运载无人机的旗舰水平。然而，其多机协同吊运控制系统的核心技术细节尚未公开。本报告旨在系统调研 FC200 平台的技术规格、多机协同吊运控制的学术研究现状、开源仿真平台与工具链，为后续四机编队协同吊运的动力学建模、控制算法设计、软件在环仿真与缩比实机验证提供全面的技术参考。
+
+\vspace{0.8em}
+\noindent\textbf{方法} \quad
+采用多源信息综合调研方法：通过 DJI 官方渠道获取 FC200 技术规格；通过学术数据库检索多旋翼无人机协同吊运领域的代表性论文；通过 GitHub 和 Gitee 检索开源仿真平台与控制算法框架；通过技术社区获取 FC200 控制技术的工程分析。
+
+\vspace{0.8em}
+\noindent\textbf{主要发现} \quad
+（1）FC200 具备 120V 高压动力平台、11 传感器安全系统、主从编队架构和动态负载均衡能力，PSDK 接口开放 3000W 功率输出，为二次开发提供了硬件基础。（2）学术界已形成多种技术路线：动力学建模方面包括 Euler-Lagrange、Udwadia-Kalaba 方程和缆索驱动并联机器人（CDPR）理论；控制策略涵盖串级 PID、反步法、滑模控制、模型预测控制（MPC）和自适应容错控制。工业界与学术界在方法论上存在本质差异——前者追求全工况鲁棒性，后者追求算法极限性能——融合两者的混合控制架构是工程化的趋势方向。（3）开源工具链方面，XTDrone（ROS1 + Gazebo + PX4）是国内最成熟的多机 SITL 仿真平台；EGO-Swarm 提供去中心化集群规划、Swarm-LIO2 提供集群协同定位，两者与 FLY\_DRONE\_345 硬件平台构成从单机到多机集群的完整 PX4 技术栈，且支持 RTK GPS 室外编队验证，与 FC200 真实运行场景最为接近。
+
+\vspace{0.8em}
+\noindent\textbf{结论} \quad
+推荐采用“\textbf{动力学建模 → 控制算法设计 → SITL 仿真验证 → 缩比实机验证}”的渐进式技术路线。核心策略是：\textbf{以 PX4 生态为基础，以 MPC 为主要控制方法，以 FLY\_DRONE\_345 + EGO-Swarm + Swarm-LIO2 为缩比实验平台}。工业界与学术界在方法论上的本质差异——前者追求全工况鲁棒性，后者追求算法极限性能——决定了工程化方案宜采用“\textbf{传统模型控制器作为安全底层 + 学习算法作为上层优化器}”的混合架构。具体技术路线见第五章。
+
+\vspace{1.5em}
+\noindent\textbf{关键词}：多机协同吊运；FC200；四旋翼无人机；编队控制；消摆控制；PX4 仿真；RTK 定位；集群规划
+
+% ═══════════════════════════════════════════
+%  TABLE OF CONTENTS
+% ═══════════════════════════════════════════
+\newpage
+\pagenumbering{roman}
+\tableofcontents
+\newpage
+
+% ═══════════════════════════════════════════
+%  ABBREVIATIONS
+% ═══════════════════════════════════════════
+\section*{缩略语对照表}
+\addcontentsline{toc}{section}{缩略语对照表}
+
+\vspace{1em}
+\begin{center}
+\begin{tabular}{p{0.25\textwidth}p{0.40\textwidth}p{0.25\textwidth}}
+\toprule
+缩略语 & 英文全称 & 中文含义 \\
+\midrule
+CBF   & Control Barrier Function & 控制屏障函数 \\
+CDPR  & Cable-Driven Parallel Robot & 缆索驱动并联机器人 \\
+EKF   & Extended Kalman Filter & 扩展卡尔曼滤波 \\
+GNSS  & Global Navigation Satellite System & 全球导航卫星系统 \\
+IMU   & Inertial Measurement Unit & 惯性测量单元 \\
+INDI  & Incremental Nonlinear Dynamic Inversion & 增量非线性动态逆 \\
+LiDAR & Light Detection and Ranging & 激光雷达 \\
+MPC   & Model Predictive Control & 模型预测控制 \\
+MARL  & Multi-Agent Reinforcement Learning & 多智能体强化学习 \\
+NMPC  & Nonlinear Model Predictive Control & 非线性模型预测控制 \\
+ODD   & Operational Design Domain & 运行设计域 \\
+PSDK  & Payload Software Development Kit & 负载软件开发工具包 \\
+PX4   & Pixhawk 4 Autopilot & PX4 开源飞控 \\
+RL    & Reinforcement Learning & 强化学习 \\
+ROS   & Robot Operating System & 机器人操作系统 \\
+RTI   & Real-Time Iteration & 实时迭代 \\
+SITL  & Software In The Loop & 软件在环仿真 \\
+UDE   & Uncertainty and Disturbance Estimator & 不确定性与扰动估计器 \\
+U-K   & Udwadia-Kalaba & U-K 方程 \\
+VIO   & Visual-Inertial Odometry & 视觉惯性里程计 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ═══════════════════════════════════════════
+%  MAIN TEXT
+% ═══════════════════════════════════════════
+\newpage
+\pagenumbering{arabic}
+\pagestyle{main}
+
+\section{研究背景与问题定义}
+
+\subsection{项目来源与意义}
+
+本调研依托于省级大学生创新训练计划项目“多无人机协同吊运理论与应用研究”。该项目的前期工作已完成了协同吊运方案设计与初步分析。
+
+2026 年 4 月 21 日，大疆创新正式发布 FlyCart 200（FC200）旗舰运载无人机\cite{dji2026fc200}，标志着重载多旋翼运载平台进入了 200 kg 级商用阶段。FC200 的核心亮点之一是支持最多四机编队联吊——单名操作员可控 2--4 架无人机协同运输，最大载重从单机的 200 kg 提升至四机的 600 kg\cite{dji2026fc200specs}。这一能力为重型物流、基建施工、应急救援等场景提供了前所未有的空中运力，但也对多机协同控制算法提出了极高的工程要求。
+
+\subsection{研究目标}
+
+本调研服务于以下研究目标：
+
+\begin{enumerate}[leftmargin=2em,itemsep=0.4em]
+\item \textbf{动力学建模}：基于 FC200 真实物理参数，建立四机编队协同吊运的动力学模型；
+\item \textbf{控制算法设计}：设计适用于四机编队的协同控制算法，包括编队保持、负载均衡和消摆控制；
+\item \textbf{软件在环仿真}：在成熟的无人机仿真平台中搭建四机联吊场景，验证控制算法；
+\item \textbf{缩比实机验证}：基于缩比实验平台进行多机协同吊运验证，评估仿真到实机的可迁移性。
+\end{enumerate}
+
+\subsection{已有工作基础}
+
+本项目已积累以下前期成果：
+
+\begin{itemize}[leftmargin=2em,itemsep=0.4em]
+\item 大疆 FC200 全技术栈与多机协同控制系统深度研究报告（项目内部文献），提供了 FC200 的全面技术参数。
+\end{itemize}
+
+新阶段的工作需要在上述基础上，将研究对象从双机扩展至四机编队，从通用多旋翼模型替换为 FC200 真实参数，并引入先进的协同控制算法与仿真验证手段。
+
+\section{DJI FlyCart 200 平台技术分析}
+
+\subsection{飞行平台总体参数}
+
+FC200 是大疆迄今最大、最强的运载无人机，采用 6 轴 12 桨共轴双旋翼构型。其核心飞行平台参数汇总见表~\ref{tab:fc200_platform}。
+
+\begin{table}[H]
+\centering
+\caption{DJI FC200 飞行平台核心参数}
+\label{tab:fc200_platform}
+\small
+\begin{tabular}{p{0.32\textwidth}p{0.28\textwidth}p{0.32\textwidth}}
+\toprule
+参数 & 数值 & 备注 \\
+\midrule
+空机重量 & 98.8 kg（DL200系统） & 不含电池 \\
+ & 103.3 kg（旗舰空吊系统） & \\
+最大轴距 & 2699 mm & 对角线 \\
+展开尺寸 & 3334 $\times$ 3055 $\times$ 1045 mm & \\
+折叠尺寸（无伞） & 1154 $\times$ 984 $\times$ 1045 mm & \\
+电池配置 & 双电或四电 & DB2400 智能电池 \\
+单机最大载重 & 200 kg & 3000 m 海拔不减载 \\
+四机联吊最大载重 & 600 kg & 需多机协同套件 \\
+最大水平速度（满载） & 20 m/s & \\
+最大水平速度（空载） & 25 m/s & \\
+最大升降速度 & 5 m/s & 上升/下降 \\
+最大飞行海拔 & 6000 m & \\
+最大抗风 & 12 m/s & \\
+悬停精度（RTK） & 水平 $\pm$10 cm，垂直 $\pm$10 cm & \\
+悬停精度（无 RTK） & 水平 $\pm$0.6 m，垂直 $\pm$0.3 m & \\
+工作温度 & -20$^\circ$C 至 40$^\circ$C & \\
+防护等级 & IP55 & 动力系统除外 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{动力系统}
+
+FC200 搭载全新设计的 \textbf{120V 高压动力平台}（此前大疆行业无人机多为 60V 平台），采用\textbf{扁线电机}，槽满率较传统圆线电机提升 41\%，综合力效提升约 10\%。电机定子尺寸 165 $\times$ 24 mm，KV 值 29 rpm/V。螺旋桨为 \textbf{68 英寸碳纤维复材双叶折叠桨}，共 8 对。单轴最大拉力 \textbf{183 kg}\cite{dji2026fc200specs}。
+
+120V 高压平台的意义不仅在于功率密度的提升——更高的电压意味着相同功率下电流减半，可降低线损与热管理负担，对于需要长时间满载悬停的多机联吊场景尤为关键。
+
+\subsection{电池与能源系统}
+
+FC200 配备 DB2400 智能飞行电池，单块重量约 16 kg，容量 46 Ah，标称电压 52.22 V，循环寿命 1500 次\cite{dji2026fc200specs}。电池支持热插拔，可在不切断系统供电的情况下更换。
+
+续航数据在等效海平面、25$^\circ$C 无风条件下的参考值为：
+
+\begin{table}[H]
+\centering
+\caption{FC200 续航性能（海平面、25$^\circ$C、无风）}
+\label{tab:fc200_endurance}
+\small
+\begin{tabular}{p{0.20\textwidth}p{0.20\textwidth}p{0.20\textwidth}p{0.20\textwidth}p{0.20\textwidth}}
+\toprule
+工况 & 双电满载 & 四电满载 & 双电空载 & 四电空载 \\
+\midrule
+最大飞行距离 & 6 km & 10 km & 24 km & 36 km \\
+最大悬停时间 & 4 min & 7 min & 17 min & 25 min \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+需要注意的是，上述数据为静态悬停工况。实际编队飞行中，多机之间的气动干扰、编队保持的持续微调、以及负载的动态变化均会增加功耗。仿真建模时应预留 20\%--30\% 的功率裕度。
+
+\subsection{负载系统}
+
+FC200 提供两种负载方案\cite{dji2026fc200}：
+
+\textbf{旗舰空吊系统（A2EWH-200A）}：负载 200 kg，缆绳长度 0--30 m，收放速度最高 1.2 m/s（100 kg 载荷时），集成主动挂钩、张力传感器和绳长传感器，支持称重与智能消摆。
+
+\textbf{DL200 吊运系统}：负载 200 kg，吊绳固定长度 15 m，采用机械挂钩，支持称重与消摆。
+
+两种方案在应急脱困机制上也不同：旗舰空吊通过线缆释放实现脱困，DL200 通过推杆弃绳实现脱困。多机联吊场景下，系统还支持“一键弃绳”和“多机协同弃绳”，7--10 秒内完成应急脱困。
+
+\subsection{传感器与安全系统}
+
+FC200 搭载了 11 个核心传感器，构成多重冗余的安全感知体系\cite{dji2026fc200specs}：
+
+\begin{itemize}[leftmargin=2em,itemsep=0.3em]
+\item \textbf{256 线激光雷达}：垂直 270$^\circ$、水平 $\pm$30$^\circ$ 视场，点云密度较上一代增加 156\%；
+\item \textbf{360$^\circ$ 旋转毫米波雷达（前向）}：25 万点/秒，最大测距 120 m；
+\item \textbf{后向毫米波雷达}：左右 $\pm$45$^\circ$，前后 $\pm$45$^\circ$；
+\item \textbf{下视毫米波雷达}：左右 $\pm$45$^\circ$，前后 $\pm$45$^\circ$；
+\item \textbf{三目鱼眼视觉系统}：水平 360$^\circ$，垂直 180$^\circ$；
+\item \textbf{双 FPV 摄像头}：前视 2688$\times$1520，下视 4000$\times$3000 支持 1--5 倍数码变焦；
+\item \textbf{后下双目视觉}：180$^\circ$ 覆盖。
+\end{itemize}
+
+\noindent 此外，FC200 标配降落伞系统（最低安全开伞高度 110 m，触地速度 $\le$ 7 m/s），并内置大功率喊话器（30 W，传播距离 700 m）。
+
+\subsection{多机协同能力}
+
+FC200 的多机协同系统是本次调研的核心关注点。根据官方资料，其多机联吊协同系统具有以下能力\cite{dji2026fc200,soaring2025fc200}：
+
+\begin{enumerate}[leftmargin=2em,itemsep=0.4em]
+\item \textbf{一控多机}：单台 TKPL 2 遥控器可同时控制 2--4 架 FC200；
+\item \textbf{主从编队架构}：主控无人机负责飞行决策，从控无人机实时跟随并保持编队；
+\item \textbf{智能编队起降}：支持一键编队起飞、编队降落；
+\item \textbf{自动转弯协调}：编队转弯时自动调整各机速度与间距；
+\item \textbf{动态负载均衡}：系统实时感知各机载荷状态，动态分配动力输出，防止单机过载；
+\item \textbf{多机智能消摆}：协同抑制吊挂货物的摆动；
+\item \textbf{协同收放}：多机同步控制缆绳收放；
+\item \textbf{编队快速解除}：紧急情况下快速解散编队，各机独立安全降落。
+\end{enumerate}
+
+\noindent 多机协同依赖专用的 SDR Dongle DML1 多机套件，最大传输距离 30 m，用于机间低延时通信。
+
+\subsection{PSDK 二次开发接口}
+
+FC200 提供了双 E-Port 2.0 的 PSDK 接口，支持 3000 W 高功率输出，可挂载第三方负载（如禅思 H30 系列相机、S1 探照灯等）。PSDK 的开放性为学术研究提供了有价值的切入点——理论上，可以通过 PSDK 接口注入外部控制指令或读取飞控状态数据，但具体的 API 权限和控制粒度需进一步确认。
+
+值得注意的是，Aerostack2 开源框架已提供了 \texttt{as2\_platform\_dji\_psdk} 包\cite{aerostack2_2023}，用于将 DJI PSDK 硬件接入 ROS 2 生态系统，这为 FC200 的仿真到实机迁移提供了潜在的软件桥梁。
+
+\section{多机协同吊运控制技术综述}
+
+\subsection{工业界方案：DJI FC200 协同技术分析}
+
+\subsubsection{传感器融合状态估计}
+
+根据技术分析\cite{soaring2025fc200}，FC200 的绞盘系统集成了实时张力传感器和绳长传感器，飞控系统将这些数据与机载 IMU 融合，实时估算货物的摆动状态（摆角和摆速）。这一方案的精妙之处在于：不需要外部动捕系统或视觉标记，仅利用机载传感器即可完成状态估计，大幅降低了系统对基础设施的依赖。
+
+\subsubsection{智能消摆算法}
+
+FC200 的消摆控制被描述为“基于状态估计的反馈控制”策略\cite{soaring2025fc200}——系统根据估算的货物摆动状态，主动调整无人机姿态和速度曲线，施加反向力矩来抑制摆动。
+
+从控制理论的角度分析，这是一个典型的欠驱动非线性系统问题：无人机有 6 个自由度（位置 + 姿态），货物通过缆绳引入额外 3 个自由度，但每架无人机的控制输入仅 4 个（总拉力 + 三轴力矩）。在 30 m 缆绳场景下，货物的自然摆动周期约 11 s，对控制带宽和相位裕度提出了显著要求。
+
+\subsubsection{主从编队架构与动态负载均衡}
+
+四机联吊采用“主从架构 + 动态负载均衡”方案\cite{soaring2025fc200}。这种架构将四机的动力学耦合问题分解为层级化的控制任务：主机处理全局飞行决策，从机处理局部跟随与力控，负载均衡模块在两者之间进行协调。
+
+这与学术界的“对称编队”假设形成对比——在对称编队中，所有无人机具有相同的角色和控制律。主从架构的优势在于降低了整体复杂性，更适合工程实现，但代价是从机的失效可能影响系统鲁棒性。
+
+\subsubsection{工业界与学术界的方法论差异}
+
+CSDN 技术分析文章\cite{soaring2025fc200}精辟地总结了两种范式之间的本质区别：
+
+\begin{table}[H]
+\centering
+\caption{工业界（DJI）与学术界（TU Delft 等）的协同吊运方法论对比}
+\label{tab:industry_vs_academia}
+\small
+\begin{tabular}{p{0.22\textwidth}p{0.36\textwidth}p{0.36\textwidth}}
+\toprule
+维度 & 工业界（DJI FC200） & 学术界（以 TU Delft 为代表） \\
+\midrule
+核心目标 & 可靠性、鲁棒性、全工况覆盖 & 极限性能、算法创新性 \\
+运行工况 & -25$^\circ$C 至 45$^\circ$C，8 级风，6000 m & 实验室条件 / 动作捕捉室 \\
+控制架构 & 主从层级架构 + 负载均衡 & 中心化在线轨迹优化 / 分布式 \\
+状态估计 & 机载张力+绳长+IMU 融合 & EKF / 视觉+IMU / 外部动捕 \\
+消摆方法 & 反馈控制 + 人机协同 & 非线性优化 / RL \\
+安全策略 & 一键弃绳、伞降、多传感器冗余 & 约束优化中的安全边界 \\
+验证方式 & 全工况实飞测试 & 仿真 + 有限场景实飞 \\
+可部署性 & 商用产品，即买即用 & 研究原型 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+两种范式并非对立关系，而是不同发展阶段的互补：学术界探索“能做什么”的可能性边界，工业界确保“怎么做好”的可靠落地。核心判断是：\textbf{未来 3--5 年内，将传统的基于模型的控制器作为安全底层、RL 作为上层优化器的混合控制架构}将成为主流方案\cite{soaring2025fc200}。
+
+\subsection{学术界研究现状}
+
+\subsubsection{动力学建模方法}
+
+多无人机协同吊运系统的动力学建模主要有以下三种技术路线：
+
+\textbf{Euler-Lagrange 方法}：基于系统动能和势能，通过拉格朗日方程推导运动方程，自然处理约束力。优点是理论完备、形式简洁；缺点是当约束增多（如多机、多段缆绳）时广义坐标数量和推导复杂度急剧增加。
+
+\textbf{Udwadia-Kalaba (U-K) 方程方法}：中原工学院团队\cite{zhongyuan2025uk}将 U-K 方程应用于四旋翼协同吊挂载荷的建模。与传统 Euler-Lagrange 方法需要引入大量拉格朗日乘子来处理约束不同，U-K 方程直接基于无约束系统的运动方程，通过约束矩阵将约束力显式表达。该方法避免了辅助变量的引入，在多机多约束场景中具有推导简洁的优势。
+
+\textbf{缆索驱动并联机器人（CDPR）理论}：日本学者\cite{jsme2021cdpr}提出将多无人机吊挂运输系统建模为 CDPR——无人机相当于缆索的驱动端，载荷相当于末端执行器。该理论允许独立控制载荷的位置和姿态，适合大型不规则载荷运输。关键发现是考虑载荷向心加速度项可显著提升控制性能。
+
+\textbf{缆索吊运建模}：已有文献针对多机缆索吊运构型，基于牛顿力学推导了完整的动力学模型，包括载荷摆动的前后摆角与侧向摆角分解、缆绳-载荷-无人机之间的几何约束关系，并通过反馈线性化将耦合非线性系统解耦。
+
+\subsubsection{控制策略分类与比较}
+
+学术界已提出多种控制策略，可按复杂度递增排列：
+
+\textbf{串级 PID 控制}：外环位置控制 + 内环姿态控制，结构简单、调参直观、工程上最成熟。中原工学院团队\cite{zhongyuan2025uk}在 U-K 方程建模基础上采用串级 PID，四机正方形编队在约 10 s 内收敛至目标位置。
+
+\textbf{反步法（Backstepping）}：递归设计 Lyapunov 函数和虚拟控制律，适合严格反馈形式的非线性系统。南京航空航天大学团队\cite{nuaa2024event}将反步法与滑模控制结合，设计了协同飞行控制律，并通过 Lyapunov 方法证明了闭环稳定性。
+
+\textbf{滑模控制（Sliding Mode Control）}：对匹配的不确定性和扰动具有强鲁棒性，但存在抖振问题。南航团队\cite{nuaa2024event}采用事件触发机制动态调整队形以最小化缆索力总和。
+
+\textbf{模型预测控制（MPC）}：在每个控制周期求解有限时域优化问题，天然适合处理多约束（缆索张力、避碰、输入饱和）。HKUST 团队\cite{impactor2024}的 IMPACTOR 实现了松紧缆模式自动切换的 Hybrid MPC，并完成了真机验证。\texttt{sundharvs/quadrotor-cable-load-mpc}\cite{acados2024mpc} 基于 acados 框架实现了 22 维状态 NMPC，支持 SQP 和 RTI 两种求解方案。
+
+\textbf{其他控制方法}：UDE 鲁棒控制通过单一参数调谐简化了工程部署，自适应容错控制\cite{cqu2024fault}引入虚拟参数处理执行器故障。此外，基于神经网络的自适应控制、模糊控制等方法也有相关研究，但在多机协同吊运场景中的验证尚不充分。
+
+表~\ref{tab:control_comparison} 给出了各控制策略的适用性对比。
+
+\begin{table}[H]
+\centering
+\caption{多机协同吊运控制策略对比}
+\label{tab:control_comparison}
+\small
+\begin{tabular}{p{0.18\textwidth}p{0.22\textwidth}p{0.28\textwidth}p{0.26\textwidth}}
+\toprule
+控制方法 & 优势 & 局限 & 推荐应用阶段 \\
+\midrule
+串级 PID   & 结构简单、实时性好 & 非线性和约束处理弱 & 模型验证基准 \\
+反步法      & Lyapunov 稳定性保证 & 模型不确定性敏感 & 理论分析 \\
+滑模控制    & 强鲁棒性 & 抖振问题 & 抗扰场景 \\
+MPC        & 显式处理约束 & 计算量大 & 高性能控制 \\
+自适应容错  & 故障适应能力强 & 设计复杂度高 & 安全关键场景 \\
+其他方法    & 各有特点 & 验证不充分 & 补充方法 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{代表性学术工作}
+
+除上述已提到的工作外，还有以下代表性研究：
+
+\textbf{TU Delft 多机协同吊运}：Sihao Sun 团队在 \textit{Science Robotics} 2025 年发表的工作\cite{sun2025scirob}是当前多机协同吊运领域最具影响力的学术成果。实验使用 3 架 Agilicious 四旋翼（1.4 kg/架）通过 1 m 缆绳吊运 0.6 kg 载荷，实现了\textbf{最大速度 >5 m/s、最大加速度 >8 m/s\textsuperscript{2}}（为现有方法的 8 倍以上），高速 8 字形轨迹跟踪的位置 RMSE 仅 \textbf{0.197 m}。在安全穿越实验中，系统通过动态编队重构成功通过 \textbf{0.8 m 竖直缝隙}（系统静止宽度 1.4 m），并验证了对 \textbf{5 m/s 风扰}、载荷不确定性和通信延迟的鲁棒性。核心技术包括：中心化在线最优控制框架以 10 Hz 求解 2 s 时域的全身动力学轨迹；基于 INDI 的机载控制器利用 IMU 反馈实时补偿缆索力与模型失配；基于 EKF 的负载状态估计器融合四旋翼状态与加速度计数据，\textbf{无需在负载端加装任何传感器}。
+
+\textbf{MIT 户外多机吊运状态估计}：Harvey Merton 的硕士论文\cite{mit2024msls}在 PX4 + ROS 2 + Gazebo 平台上搭建了户外多机吊运仿真系统，首次使用视觉 PnP 方法在无动捕环境中估计负载姿态，并提出了基于通用微分方程（UDE）的缆索动力学建模方法。
+
+\textbf{NYU Crazyflie 自适应协同运输}：Chaikalis 等人\cite{nyu2023crazyflie}使用 3D 打印的轻量化连接杆和多边形框架，将多个 Crazyflie 刚性耦合以运输重物。控制器能自适应处理未知参数（杆长、载荷重量），并实现实时电池感知推力优化。
+
+\subsection{技术难点与开放问题}
+
+基于以上调研，归纳出以下关键技术难点：
+
+\begin{enumerate}[leftmargin=2em,itemsep=0.4em]
+\item \textbf{四机动力学耦合}：从双机扩展到四机，系统的欠驱动程度增加，缆绳张力的分配与协调更加复杂。Y 形论文的“共面性”假设是否仍然可行（或如何修正）需要深入分析。
+\item \textbf{负载动态分配}：四机编队中，如何根据各机剩余功率、电池状态和位置姿态实时优化负载分配，是尚未在学术界充分探讨的工程问题。
+\item \textbf{通信延迟与丢包}：多机协同依赖机间通信，而真实环境中存在遮挡、干扰和频谱拥塞。通信退化下的编队安全行为需要明确的设计。
+\item \textbf{气动干扰}：四架大型无人机近距离编队时，下洗流和桨尖涡的相互干扰不可忽略。
+\item \textbf{仿真到实机的迁移}：学术界的控制器多在理想仿真或受控实验室环境中验证，向真实 FC200 级别平台的迁移路径缺乏实证。
+\end{enumerate}
+
+\section{开源仿真平台与工具链}
+
+\subsection{SITL 仿真平台对比}
+
+表~\ref{tab:sim_platforms} 对比了当前主要的无人机仿真平台。
+
+\begin{table}[H]
+\centering
+\caption{无人机 SITL 仿真平台对比}
+\label{tab:sim_platforms}
+\small
+\begin{tabular}{p{0.18\textwidth}p{0.12\textwidth}p{0.15\textwidth}p{0.24\textwidth}p{0.22\textwidth}}
+\toprule
+平台 & ROS 版本 & 仿真器 & 飞控 & 多机支持 & 推荐度 \\
+\midrule
+XTDrone & ROS1 & Gazebo Classic & PX4 & 完善 & ★★★★★ \\
+XTDrone2 & ROS2 & Gazebo Ign. & PX4 1.15 & 开发中 & ★★★ \\
+Aerostack2 & ROS2 & Gazebo & PX4 / DJI PSDK & 模块化支持 & ★★★★ \\
+Crazyswarm2 & ROS2 & -- & Crazyflie & 原生集群 & ★★★★★ \\
+EGO-Swarm & ROS1/ROS2 & Gazebo & PX4 & 原生集群规划 & ★★★★ \\
+Pegasus & ROS2 & Isaac Sim & PX4 & 支持 & ★★★ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{XTDrone}：国内最成熟的多旋翼无人机仿真平台\cite{xtdrone2020}，基于 ROS1 + Gazebo Classic + PX4，已支持多机编队、协同搜索、目标检测跟踪等完整的 swarm 仿真能力。对于本项目而言，XTDrone 的主要优势是功能完善、中文文档丰富、社区活跃。主要局限是基于 ROS1（已停止维护）。
+
+\textbf{XTDrone2}：XTDrone 团队正在开发的新一代平台\cite{xtdrone2_2025}，基于 ROS2 + Gazebo Ignition + PX4 1.15。目前仍处于早期开发迭代阶段，多机控制/swarm 功能尚未完全实现，建议持续关注但暂不作为主开发平台。
+
+\textbf{Aerostack2}：模块化多机空中机器人框架\cite{aerostack2_2023}，基于 ROS2 Humble，采用行为树架构。其突出优势是原生支持 DJI PSDK（\texttt{as2\_platform\_dji\_psdk}），并已包含集群蜂拥行为包（\texttt{as2\_behaviors\_swarm\_flocking}）。对于将来从仿真迁移到 FC200 真机的场景，Aerostack2 的 DJI PSDK 接口具有独特的价值。
+
+\textbf{Crazyswarm2}：Crazyflie 集群飞控框架的 ROS2 移植版\cite{crazyswarm2_2023}，适合室内高精度编队验证。
+
+\textbf{EGO-Swarm}：浙大 FAST Lab 开发的去中心化集群规划框架\cite{ego_swarm2021}，内建 Gazebo 多机仿真支持。与 Crazyswarm2 侧重底层飞控不同，EGO-Swarm 侧重集群层面的自主规划——原生支持线形/X 形编队、自定义任务分配，且近年持续扩展相对定位（IROS 2024）和坐标初始化（RA-L 2025）能力。对本项目而言，其最大优势在于与 FLY\_DRONE\_345（已复用 Ego-Planner）技术栈完全一致，从单机到集群的迁移代价最低。
+
+\subsection{控制算法框架}
+
+以下开源框架可直接用于控制算法的原型开发：
+
+\begin{itemize}[leftmargin=2em,itemsep=0.5em]
+\item \textbf{IMPACTOR}\cite{impactor2024}：HKUST 开源的吊挂负载 Hybrid MPC 框架（C++/ROS），支持松紧缆模式自动切换，已发表于 \textit{IEEE T-RO} 并有真机验证。是本项目 MPC 控制方向的首选参考实现。
+\item \textbf{quadrotor-cable-load-mpc}\cite{acados2024mpc}：基于 acados 优化框架的单机吊载 NMPC（Python），22 维状态向量（四元数），支持 SQP 和 RTI 求解。代码结构清晰，适合作为学习 NMPC 的起点。
+\item \textbf{Tether\_Grace}\cite{tether_grace}：基于 Drake 仿真器的多机吊运容错控制框架（C++），包含完整的 Lyapunov 稳定性证明。其容错控制策略（某个无人机失效时其余无人机重新分配拉力）对四机编队的安全设计具有参考价值。
+\item \textbf{collaborative\_load\_lifting}\cite{massimiliano2018}：硕士论文项目，双机 Gazebo 仿真，包含 URDF 模型。
+\item \textbf{Multi-UAV-collaborative-transportation}\cite{julestevez2020}：MATLAB 三机缆索协同运输仿真，适合快速原型验证。
+\end{itemize}
+
+\subsection{集群规划与协同定位框架}
+
+在多机协同吊运中，集群层面的运动规划与相对定位是编队控制的下游支撑。以下两个框架与 FLY\_DRONE\_345 已有技术栈高度兼容。
+
+\textbf{EGO-Swarm（浙大 FAST Lab）}：全自主去中心化四旋翼集群系统\cite{ego_swarm2021}，核心特点包括：
+\begin{itemize}[leftmargin=2em,itemsep=0.2em]
+\item 完全去中心化架构，无中心节点，鲁棒性强；
+\item 原生支持线形编队和 X 形编队，launch 文件可直接启动；
+\item 通过 assign\_goals\_node 实现自定义多机任务分配，仅需修改 2 个文件；
+\item 近年来持续更新：Active Relative Localization（IROS 2024）解决 FoV 受限下的相对定位漂移，FACT 坐标初始化（RA-L 2025）实现纯视觉集群快速标定；
+\item 已有 ROS2 分支，生态持续演进。
+\end{itemize}
+EGO-Swarm 对本项目的特殊价值在于：FLY\_DRONE\_345 已复用 Ego-Planner 单机规划器，从单机向 EGO-Swarm 集群框架的迁移路径最短，技术栈完全兼容。
+
+\textbf{Swarm-LIO2（港大 Mars Lab）}：去中心化 LiDAR-IMU 集群里程计\cite{swarm_lio2}，发表于 IEEE T-RO 2024。核心能力包括：
+\begin{itemize}[leftmargin=2em,itemsep=0.2em]
+\item 全去中心化 Ad-Hoc 网络，即插即用，已验证支持 40 架 UAV；
+\item 超低带宽通信——仅交换 ego-state 与互观测量；
+\item GPS 拒止、LiDAR 退化（长廊）、黑暗环境下的鲁棒定位；
+\item 通过反光条 + 因子图优化自动完成无人机间外参标定。
+\end{itemize}
+Swarm-LIO2 与 FLY\_DRONE\_345 同样存在直接继承关系：FLY\_DRONE\_345 使用的 faster-lio 是 FAST-LIO（港大 Mars Lab）的变体，而 Swarm-LIO2 正是 FAST-LIO2 的集群扩展。在 FLY\_DRONE\_345 上部署 Swarm-LIO2，可将单机 LiDAR 定位直接升级为集群协同定位。
+
+\subsection{缩比实验平台方案对比}
+
+对于 Phase 4 的缩比实机验证，不再局限于单一平台，而是根据验证目标和资源条件选择合适方案。表~\ref{tab:experiment_platforms} 对比了三种代表性方案。
+
+\begin{table}[H]
+\centering
+\caption{缩比实验平台方案对比}
+\label{tab:experiment_platforms}
+\small
+\begin{tabular}{p{0.18\textwidth}p{0.26\textwidth}p{0.26\textwidth}p{0.26\textwidth}}
+\toprule
+特性 & 方案A: EGO-Swarm & 方案B: Crazyswarm2 & 方案C: AirSwarm \\
+\midrule
+飞行平台 & FLY\_DRONE\_345 (1.2kg) & Crazyflie 2.1 (27g) & DJI Tello (80g) \\
+定位方式 & faster-lio + Swarm-LIO2 & Lighthouse / OptiTrack & 视觉SLAM(无动捕) \\
+ & / RTK GPS（室外） & & \\
+控制框架 & EGO-Swarm(去中心化) & Crazyswarm2 / CrazyChoir & AirSwarm(分层控制) \\
+飞控固件 & PX4 & Bitcraze（非PX4） & Tello SDK \\
+ROS版本 & ROS1/ROS2 & ROS2 & ROS1 \\
+室外能力 & LiDAR拒止 / RTK GPS & 无（依赖动捕） & 有限（视觉退化） \\
+硬件成本 & 中/高 & 中（需基站或动捕） & 低（COTS 消费级） \\
+技术栈兼容性 & 与FLY\_DRONE\_345一致 & 独立框架 & 独立框架 \\
+开发难度 & 中（需适配编队） & 低（文档完善） & 低（快速上手） \\
+适用场景 & 室外集群 / GPS拒止 & 高精度室内编队验证 & 算法快速原型 \\
+参考 & \cite{ego_swarm2021,swarm_lio2} & \cite{crazyswarm2_2023} & \cite{airswarm2025} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent 需要指出的是，Crazyflie 2.1 使用 Bitcraze 自研闭源固件而非 PX4——仿真中验证的 PX4 控制器无法直接部署至 Crazyflie，需经过固件层重写。而 FLY\_DRONE\_345 基于 Pixhawk + PX4，RTK GPS 模块（如 u-blox F9P）即插即用，室外厘米级定位无需布设 Lighthouse/OptiTrack，与 FC200 真实运行场景（GNSS + RTK 高精度定位）最为接近。
+
+三种方案各有定位：方案A 基于 PX4 生态，LiDAR 模式和 RTK GPS 模式可灵活切换，与 FC200 真实运行场景最为接近，推荐作为首选实验平台；方案B 适合需要亚毫米级精度的室内编队控制算法验证，但 Crazyflie 的非 PX4 固件意味着控制器需额外适配；方案C 成本最低、部署最快，适合控制算法的快速迭代和教学演示。实际实施中优先使用方案A 进行 PX4 生态下的室外编队验证，必要时辅以方案B 进行室内高精度对比测试。
+
+\subsection{开源无人机硬件平台对比}
+
+除仿真平台外，在实机验证阶段可直接借鉴的开源无人机硬件方案也值得关注。表~\ref{tab:drone_platforms} 对比了三个代表性的自主无人机开源项目。
+
+\begin{table}[H]
+\centering
+\caption{开源自主无人机硬件平台对比}
+\label{tab:drone_platforms}
+\small
+\begin{tabular}{p{0.18\textwidth}p{0.16\textwidth}p{0.22\textwidth}p{0.20\textwidth}p{0.18\textwidth}}
+\toprule
+特性 & Fast-Drone-250 & SUPER & FLY\_DRONE\_345 \\
+\midrule
+来源 & 浙大 FAST Lab & 港大 Mars Lab & 阮耀威（已复现） \\
+轴距 & 250 mm & 未公开 & 345 mm \\
+飞控 & PX4 1.11 & PX4 & PX4 \\
+机载电脑 & Intel NUC & --- & Intel 13代 i5 \\
+主传感器 & RealSense D435 & LiDAR+视觉 & Livox Mid-360 \\
+定位方案 & VIO (VINS-Fusion) & FAST-LIO2 & faster-lio + EKF \\
+规划器 & Ego-Planner & GCOPTER + CIRI & Diff-Planner \\
+ROS版本 & Noetic & Noetic/Foxy & Noetic \\
+核心能力 & 室内避障穿行 & 高速安全导航 & 室内外通用航点 \\
+发表 & 课程配套 & Sci. Robotics '25 & 开发中 \\
+GitHub Stars & 1.7k & 1.2k & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+这三个平台的技术栈之间存在密切的继承与演化关系：Fast-Drone-250 的 Ego-Planner\cite{egoplanner2020} 和 px4ctrl 被 FLY\_DRONE\_345 直接复用；SUPER 依赖的 FAST-LIO2\cite{fastlio2}（港大 Mars Lab）在 FLY\_DRONE\_345 中以 faster-lio 变体使用。整体上形成了“ZJU Fast-Drone-250（规划）→ HKU SUPER（定位+安全）→ FLY\_DRONE\_345（系统集成）”的技术链条。
+
+对本项目的借鉴意义：
+\begin{itemize}[leftmargin=2em,itemsep=0.3em]
+\item \textbf{Fast-Drone-250} 提供了最完整的软硬件文档和教学资料，适合作为新成员快速上手 PX4 + ROS 无人机开发的入门平台；
+\item \textbf{SUPER} 的高速安全导航框架（GCOPTER 轨迹优化 + CIRI 安全飞行走廊）代表了当前学术界单机自主飞行的最高水平，其安全保证机制可为本项目的多机编队安全设计提供参考；
+\item \textbf{FLY\_DRONE\_345} 作为已复现并可二次开发的平台，已在室内外环境中验证了 LiDAR 定位 + 轨迹跟踪的基本功能，可作为多机协同功能扩展的硬件基础。
+\end{itemize}
+
+需要指出的是，上述三个平台目前均为单机自主飞行方案，不包含多机协同或编队控制功能。实现单机自主到多机协同的跨越，可通过以下路径：在 FLY\_DRONE\_345 硬件基础上，部署 EGO-Swarm 提供去中心化集群规划，部署 Swarm-LIO2 提供集群协同定位，再接入上层编队控制与负载均衡算法。这一组合充分利用了 FLY\_DRONE\_345 已有技术栈（Ego-Planner + faster-lio），迁移路径最为自然。
+
+\section{推荐技术路线与实施计划}
+
+基于上述调研，推荐如图~\ref{fig:roadmap} 所示的分阶段技术路线。
+
+\begin{figure}[H]
+\centering
+\begin{tabular}{p{0.95\textwidth}}
+\toprule
+\textbf{四机编队协同吊运控制 — 推荐技术路线} \\
+\midrule
+\\
+\textbf{Phase 1: 动力学建模}（预计 1--2 个月）\\
+\qquad $\bullet$ 基于牛顿-欧拉方法建立四机协同吊运的动力学模型 \\
+\qquad $\bullet$ 参考 U-K 方程\cite{zhongyuan2025uk}和 CDPR 理论\cite{jsme2021cdpr}处理多缆索约束 \\
+\qquad $\bullet$ 考虑四机编队构型（菱形或正方形）下缆索张力的分配与耦合 \\
+\qquad $\bullet$ 代入 FC200 真实参数（98.8 kg 空机、68 英寸桨、120V 平台） \\
+\qquad $\bullet$ 模型验证平台：MATLAB/Simulink \\
+\\
+\textbf{Phase 2: 控制算法设计}（预计 2--3 个月）\\
+\qquad $\bullet$ 基准控制器：串级 PID（位置环 + 姿态环），快速验证模型正确性 \\
+\qquad $\bullet$ 高性能控制器：MPC + 动态负载均衡——MPC 可显式处理缆索张力、避碰、输入饱和等约束，比 RL 更适合安全攸关场景（$\mathsection$3.1.4） \\
+\qquad $\bullet$ 参考实现：IMPACTOR\cite{impactor2024}（松紧缆 Hybrid MPC），acados 优化框架\cite{acados2024mpc}（RTI 毫秒级求解） \\
+\qquad $\bullet$ 对比验证：MATLAB/Simulink vs Python 原型 \\
+\\
+\textbf{Phase 3: SITL 仿真验证}（预计 2--3 个月）\\
+\qquad $\bullet$ 主平台：XTDrone（ROS1 + Gazebo + PX4），备选 EGO-Swarm 集群规划\cite{ego_swarm2021} \\
+\qquad $\bullet$ 协同定位：集成 Swarm-LIO2\cite{swarm_lio2}验证多机 LiDAR 协同定位 \\
+\qquad $\bullet$ 四机联吊场景搭建：PX4 Iris 模型 + 缆索-载荷模型，注入 FC200 参数 \\
+\qquad $\bullet$ 同步评估 Aerostack2（DJI PSDK 接口）、XTDrone2（ROS2），规划迁移时机 \\
+\\
+\textbf{Phase 4: 缩比实机验证}（预计 2--3 个月）\\
+\qquad $\bullet$ \textbf{首选方案}：FLY\_DRONE\_345 + EGO-Swarm + Swarm-LIO2（PX4 生态，RTK GPS 室外）\\
+\qquad $\bullet$ 补充方案：Crazyflie 2.1 + Crazyswarm2 + Lighthouse（高精度室内对比验证）\\
+\qquad $\bullet$ 3D 打印吊具 + 缩比载荷，优先室外 RTK GPS 模式（与 FC200 真实工况最接近）\\
+\qquad $\bullet$ 仿真 PX4 控制器直接部署至 FLY\_DRONE\_345，对比仿真与实飞数据 \\
+\\
+\bottomrule
+\end{tabular}
+\caption{四机编队协同吊运控制技术路线图}
+\label{fig:roadmap}
+\end{figure}
+
+\subsection{关键技术决策}
+
+表~\ref{tab:decisions} 汇总了各阶段的关键技术决策。
+
+\begin{table}[H]
+\centering
+\caption{关键技术决策汇总}
+\label{tab:decisions}
+\small
+\begin{tabular}{p{0.22\textwidth}p{0.34\textwidth}p{0.38\textwidth}}
+\toprule
+决策点 & 推荐方案 & 理由 \\
+\midrule
+动力学建模方法 & 牛顿-欧拉 + U-K 方程 & 避免大量辅助变量，推导更简洁 \\
+仿真平台 & XTDrone（ROS1） & 功能最完善，多机 swarm 已成熟 \\
+控制算法起步 & 串级 PID → MPC & 基准验证后直接进入高性能控制 \\
+MPC 优化框架 & acados（Python） & 专为实时 MPC 设计，RTI 方案求解快 \\
+实机验证平台 & FLY\_DRONE\_345 + EGO-Swarm/Swarm-LIO2 & 技术栈一致，迁移路径最短 \\
+控制器迁移 & 仿真 → MATLAB 验证 → 实机 & 先仿真再实机，降低风险 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{预期成果与时间规划}
+
+\subsection{预期成果}
+
+\begin{enumerate}[leftmargin=2em,itemsep=0.4em]
+\item 四机编队协同吊运的完整动力学模型及 MATLAB/Simulink 仿真代码；
+\item 至少两种控制算法（基准 PID + 进阶 MPC）的仿真对比分析；
+\item XTDrone 平台上的四机联吊 SITL 仿真环境；
+\item 缩比实验平台上的控制算法实机验证；
+\item 1--2 篇学术论文。
+\end{enumerate}
+
+\subsection{时间规划}
+
+\begin{table}[H]
+\centering
+\caption{项目时间规划（总计约 8--11 个月）}
+\label{tab:timeline}
+\small
+\begin{tabular}{p{0.15\textwidth}p{0.28\textwidth}p{0.50\textwidth}}
+\toprule
+阶段 & 时间 & 里程碑交付物 \\
+\midrule
+Phase 1 & 第 1--2 月 & 四机动力学模型 + Simulink 仿真 \\
+Phase 2 & 第 3--5 月 & 控制算法原型 + 仿真对比报告 \\
+Phase 3 & 第 6--8 月 & SITL 仿真环境 + 四机联吊仿真演示 \\
+Phase 4 & 第 9--11 月 & 缩比实机验证 + 数据对比分析 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{风险与应对}
+
+\begin{itemize}[leftmargin=2em,itemsep=0.4em]
+\item \textbf{FC200 参数不完整}：官方未公开的动力学参数（如转动惯量、电机动态响应）通过经验公式估算，并在仿真中做灵敏度分析。
+\item \textbf{四机建模复杂度超预期}：如缆绳共面性假设在四机中不成立，退而采用 CDPR 理论或数值方法建模。
+\item \textbf{XTDrone 多机联吊场景搭建困难}：降级为 MATLAB 纯数值仿真 + Gazebo 单机验证，分步验证。
+\item \textbf{缩比集群飞行不稳定}：降低编队规模至 2--3 机，先验证基本协同功能再逐步扩展。
+\end{itemize}
+
+% ═══════════════════════════════════════════
+%  REFERENCES
+% ═══════════════════════════════════════════
+\nocite{*}
+\printbibliography[title={参考文献}]
+
+\end{document}

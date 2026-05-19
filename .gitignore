@@ -1,0 +1,15 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# MATLAB local/session files
+.matlab_prefs/
+*.asv
+*.autosave
+
+# OS/editor temporary files
+.DS_Store
+Thumbs.db
+~$*
+*.tmp
+*.temp
