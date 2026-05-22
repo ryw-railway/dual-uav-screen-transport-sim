@@ -8,7 +8,7 @@ catalog = fc_scenario_catalog(fullfile(rootDir, 'configs', 'scenarios'));
 
 files = string({catalog.file_name});
 verifyEqual(testCase, numel(files), numel(unique(files)));
-verifyEqual(testCase, files(1), "fc200_box_lift_100kg.json");
+verifyEqual(testCase, files(1), "dual_screen_rigid_transport.json");
 verifyTrue(testCase, catalog(1).recommended);
 verifyEqual(testCase, string(catalog(end).status), "legacy");
 
@@ -27,6 +27,7 @@ scenario = fc_load_scenario(fullfile(rootDir, 'configs', 'scenarios', 'fc200_box
 scenario.solver.t_end_s = 0.5;
 scenario.solver.max_t_end_s = 0.8;
 scenario.solver.dt_s = 0.1;
+scenario.solver.stop_condition = 'fixed_time';
 
 result = fc_simulate_scenario(scenario);
 

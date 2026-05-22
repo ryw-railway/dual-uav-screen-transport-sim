@@ -6,11 +6,31 @@ function testAppInitialTextUsesReadableChinese(testCase)
 app = fc_launch_app();
 cleanup = onCleanup(@() localCloseApp(app));
 
-verifyEqual(testCase, app.UIFigure.Name, '四机协同吊运科研仿真平台');
+verifyEqual(testCase, app.UIFigure.Name, '多机协同吊运科研仿真平台');
 verifyTrue(testCase, startsWith(string(app.FrameLabel.Text), "帧 "));
 verifyFalse(testCase, localContainsMojibake(app.UIFigure.Name));
 verifyFalse(testCase, localContainsMojibake(app.FrameLabel.Text));
 verifyFalse(testCase, localContainsMojibake(app.StatusLabel.Text));
+end
+
+function testLegendsDoNotAutoCollectAnimationGraphics(testCase)
+app = fc_launch_app();
+cleanup = onCleanup(@() localCloseApp(app));
+
+rootDir = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+scenario = fc_load_scenario(fullfile(rootDir, 'configs', 'scenarios', 'hover_lift_fc30.json'));
+scenario.solver.t_end_s = 0.3;
+scenario.solver.dt_s = 0.1;
+app.State.scenario = scenario;
+app.State.result = fc_simulate_scenario(scenario);
+
+app.RenderResultForTest(app.State.result, scenario);
+
+legends = findobj(app.UIFigure, 'Type', 'legend');
+verifyGreaterThanOrEqual(testCase, numel(legends), 2);
+for idx = 1:numel(legends)
+    verifyEqual(testCase, string(legends(idx).AutoUpdate), "off");
+end
 end
 
 function testScenarioDescriptionsAreChineseAndLoadable(testCase)
@@ -46,10 +66,12 @@ verifyTrue(testCase, isfield(result.metrics, 'min_obstacle_clearance_m'));
 verifyFalse(testCase, isnan(result.metrics.min_obstacle_clearance_m));
 end
 
-function testFc200PrimaryScenarioUsesStableSelfStabilizedTransport(testCase)
+function testFc200ScenarioIsRetainedAsCalibrationStudy(testCase)
 rootDir = fileparts(fileparts(fileparts(mfilename('fullpath'))));
 scenario = fc_load_scenario(fullfile(rootDir, 'configs', 'scenarios', 'fc200_box_lift_100kg.json'));
 
+verifyEqual(testCase, string(scenario.meta.status), "needs_calibration");
+verifyFalse(testCase, scenario.meta.recommended);
 verifyTrue(testCase, scenario.controller.self_stabilize_enabled);
 verifyEqual(testCase, string(scenario.controller.vehicle_tracking), "px4_self_stabilized_load_transport");
 verifyEqual(testCase, string(scenario.reference.planning_mode), "mass_inertia_conservative");
@@ -58,6 +80,34 @@ verifyEqual(testCase, string(scenario.solver.stop_condition), "payload_settled_a
 verifyLessThanOrEqual(testCase, scenario.solver.terminal_position_tolerance_m, 0.5);
 verifyLessThanOrEqual(testCase, scenario.solver.terminal_speed_tolerance_mps, 0.25);
 verifyLessThanOrEqual(testCase, scenario.solver.terminal_attitude_tolerance_rad, 0.25);
+end
+
+function testAppDefaultScenarioListShowsCoreScenariosOnly(testCase)
+app = fc_launch_app();
+cleanup = onCleanup(@() localCloseApp(app));
+
+items = string(app.ScenarioDropDown.Items);
+expectedCore = [
+    "dual_screen_rigid_transport.json"
+    "hover_lift_fc30.json"
+    "straight_transport_fc30.json"
+    "turn_transport_fc100.json"
+    "slit_passage_fc30.json"
+    "horizontal_gap_fc30.json"
+    "fc200_box_lift_100kg.json"
+];
+hiddenAdvanced = [
+    "complex_course_fc100.json"
+    "yaw_spin_transport_fc30.json"
+    "fault_derate_fc200_hypothesis.json"
+];
+
+for index = 1:numel(expectedCore)
+    verifyTrue(testCase, any(items == expectedCore(index)), expectedCore(index));
+end
+for index = 1:numel(hiddenAdvanced)
+    verifyFalse(testCase, any(items == hiddenAdvanced(index)), hiddenAdvanced(index));
+end
 end
 
 function tf = localContainsChinese(value)

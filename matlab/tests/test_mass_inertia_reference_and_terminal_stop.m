@@ -39,7 +39,7 @@ end
 function testPayloadSettledStopExtendsBeyondNominalEnd(testCase)
 scenario = localFc200Scenario();
 scenario.solver.t_end_s = 0.4;
-scenario.solver.max_t_end_s = 0.8;
+scenario.solver.max_t_end_s = 7.0;
 scenario.solver.dt_s = 0.1;
 scenario.solver.stop_condition = 'payload_settled_at_final';
 scenario.solver.terminal_position_tolerance_m = 1e-6;

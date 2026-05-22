@@ -15,6 +15,11 @@ verifyLessThanOrEqual(testCase, maxLength, scenario.cables.length_m + 1e-6);
 end
 
 function maxLength = localMaxCableLength(result, scenario)
+if isfield(result, 'cableLengthsM') && ~isempty(result.cableLengthsM)
+    maxLength = max(result.cableLengthsM(:));
+    return;
+end
+
 attachPoints = scenario.payload.attach_points_body_m;
 if iscell(attachPoints)
     attachPoints = cell2mat(attachPoints);

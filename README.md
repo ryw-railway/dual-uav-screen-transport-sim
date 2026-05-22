@@ -1,64 +1,60 @@
-# 四机协同吊运科研仿真平台
+# 双机/多机协同吊运科研仿真平台
 
-本项目实现一个面向科研的四机协同吊运仿真平台，采用双栈结构：
-
-- `MATLAB/Simulink + App Designer` 作为主交互、主验证与论文图输出平台
-- `Python` 作为镜像求解、批量扫参与结果复核平台
+本项目当前主线是 **MATLAB 双四旋翼无人机协同吊挂刚性显示屏仿真**：通过 JSON 场景配置运行起吊、长距离平飞、整体协同转向、继续平飞、悬停、平稳降落、动画可视化和指标导出。四机 FC200 场景保留为后续扩展研究，不再作为默认成功演示。
 
 ## 目录结构
 
 - `configs/`：场景预设与共享参数协议
-- `python/`：Python 镜像求解器、批量实验和测试
-- `matlab/`：MATLAB 主求解器、可视化和 App 入口
-- `outputs/`：运行产物默认输出目录
-- `docs/`：设计说明和使用说明
-
-## 已实现范围
-
-- 统一的场景配置格式
-- 三套机型预设：`fc30_public`、`fc100_public`、`fc200_hypothesis`
-- 四机刚体载荷协同吊运的简化高保真动力学
-- 集中式载荷层控制、张力分配、单机跟踪与消摆接口
-- MATLAB 与 Python 共用的指标定义和输出协议
-- MATLAB App Designer 兼容的主入口
+- `matlab/`：MATLAB 主求解器、可视化、导出与可选 App 入口
+- `python/`：历史镜像求解器与回归对照
+- `outputs/`：仿真输出目录
+- `docs/`：配置协议、运行说明和 App 教程
 
 ## 快速开始
 
-### Python
+主线脚本：
 
-使用内置 Python 运行单次实验：
-
-```powershell
-& "C:\Users\26410\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe" `
-  python\run_simulation.py `
-  --config configs\scenarios\hover_lift_fc30.json `
-  --output outputs\hover_lift_fc30
+```matlab
+cd('E:\阮景\科研\大创\多机协同吊运理论与应用\大疆FC200四机编队协同');
+run('matlab/run_dual_screen_demo.m');
 ```
 
-运行 Python 测试：
+单次仿真：
+
+```matlab
+addpath(genpath(fullfile(pwd, 'matlab')));
+result = fc_run_simulation( ...
+    fullfile('configs','scenarios','dual_screen_rigid_transport.json'), ...
+    fullfile('outputs','dual_screen_rigid_transport') ...
+);
+result.metrics
+```
+
+MATLAB 测试：
+
+```matlab
+results = runtests('matlab/tests');
+assert(all([results.Passed]));
+```
+
+Python 回归：
 
 ```powershell
+$env:PYTHONPATH = 'python'
 & "C:\Users\26410\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe" `
   -m unittest discover -s python\tests -v
 ```
 
-### MATLAB
+## 当前能力
 
-在 MATLAB 中执行：
+- 支持 `vehicle.count = 2` 或 `4`
+- 支持 `payload.shape = "screen_panel"` 刚性显示屏薄板
+- 双机主场景 `dual_screen_rigid_transport.json` 覆盖起吊、长时间平飞、整体协同转向、转向后继续平飞、终点悬停和平稳降落
+- 双机显示屏使用非 Y 型双独立吊索，默认 `constraint_mode = "taut"`，载荷由绳索力驱动，不再把屏幕位置直接贴到期望轨迹
+- 编队锚点随平滑后的 `reference.yaw` 旋转；当前版本是保守物理原型，`terminal_settled` 仍是后续控制优化目标
+- 导出 CSV、MAT、JSON、PNG 和 GIF
+- App Designer 入口 `fc_launch_app()` 保留为可选交互界面
 
-```matlab
-addpath(genpath(fullfile(pwd, 'matlab')));
-fc = fc_sim_startup();
-app = fc_launch_app();
-```
+## 真实性边界
 
-或直接运行单次仿真：
-
-```matlab
-result = fc_run_simulation(fullfile('configs','scenarios','hover_lift_fc30.json'));
-```
-
-## 说明
-
-- `fc200_hypothesis` 为科研假设参数组，不代表 DJI 官方公开机型参数。
-- 当前首版不接入 ROS/Gazebo，也不包含真实飞控硬件在环。
+本项目适合科研演示、控制策略对比、论文图表和后续高保真平台迁移。FC200 官方飞控、ESC、电机/桨叶气动、吊挂传感器和真实风场参数不可得，因此 `fc200_hypothesis` 是科研假设参数组，不能宣称为 DJI 官方数字孪生。

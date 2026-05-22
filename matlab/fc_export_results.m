@@ -17,8 +17,6 @@ T = table( ...
     result.payloadPosition(:, 1), result.payloadPosition(:, 2), result.payloadPosition(:, 3), ...
     desiredPosition(:, 1), desiredPosition(:, 2), desiredPosition(:, 3), ...
     result.swingAngleRad, ...
-    result.vehicleThrustRatio(:, 1), result.vehicleThrustRatio(:, 2), result.vehicleThrustRatio(:, 3), result.vehicleThrustRatio(:, 4), ...
-    result.tensions(:, 1), result.tensions(:, 2), result.tensions(:, 3), result.tensions(:, 4), ...
     result.formationSpacingM, ...
     result.energyProxy, ...
     'VariableNames', {
@@ -26,10 +24,14 @@ T = table( ...
         'payload_x_m', 'payload_y_m', 'payload_z_m', ...
         'reference_x_m', 'reference_y_m', 'reference_z_m', ...
         'swing_angle_rad', ...
-        'thrust_ratio_v1', 'thrust_ratio_v2', 'thrust_ratio_v3', 'thrust_ratio_v4', ...
-        'tension_v1_n', 'tension_v2_n', 'tension_v3_n', 'tension_v4_n', ...
         'formation_spacing_m', 'energy_proxy'
     });
+for uavIndex = 1:size(result.vehicleThrustRatio, 2)
+    T.(sprintf('thrust_ratio_v%d', uavIndex)) = result.vehicleThrustRatio(:, uavIndex);
+end
+for uavIndex = 1:size(result.tensions, 2)
+    T.(sprintf('tension_v%d_n', uavIndex)) = result.tensions(:, uavIndex);
+end
 
 T.payload_tracking_error_m = vecnorm(result.payloadPosition - desiredPosition, 2, 2);
 T.desired_x_m = desiredPosition(:, 1);
@@ -43,16 +45,33 @@ if isfield(result, 'payloadEulerRad') && ~isempty(result.payloadEulerRad)
     T.payload_pitch_rad = result.payloadEulerRad(:, 2);
     T.payload_yaw_rad = result.payloadEulerRad(:, 3);
 end
+if isfield(result, 'payloadEulerPreLimitRad') && ~isempty(result.payloadEulerPreLimitRad)
+    T.payload_prelimit_roll_rad = result.payloadEulerPreLimitRad(:, 1);
+    T.payload_prelimit_pitch_rad = result.payloadEulerPreLimitRad(:, 2);
+    T.payload_prelimit_yaw_rad = result.payloadEulerPreLimitRad(:, 3);
+end
+if isfield(result, 'payloadAttitudeLimitActive') && ~isempty(result.payloadAttitudeLimitActive)
+    T.payload_attitude_limit_active = logical(result.payloadAttitudeLimitActive);
+end
 if isfield(result, 'payloadBodyRateRadS') && ~isempty(result.payloadBodyRateRadS)
     T.payload_body_rate_x_rads = result.payloadBodyRateRadS(:, 1);
     T.payload_body_rate_y_rads = result.payloadBodyRateRadS(:, 2);
     T.payload_body_rate_z_rads = result.payloadBodyRateRadS(:, 3);
+end
+if isfield(result, 'referenceYawRad') && ~isempty(result.referenceYawRad)
+    T.reference_yaw_rad = result.referenceYawRad;
+end
+if isfield(result, 'missionPhase') && ~isempty(result.missionPhase)
+    T.mission_phase = result.missionPhase;
 end
 uavPosition = localResultField(result, 'uavPosition', 'vehiclePosition');
 uavEuler = localResultField(result, 'uavEulerRad', 'vehicleEulerRad');
 uavPositionSetpoint = localResultField(result, 'uavPositionSetpoint', 'vehiclePositionSetpoint');
 uavVelocitySetpoint = localResultField(result, 'uavVelocitySetpoint', 'vehicleVelocitySetpoint');
 uavAttitudeSetpoint = localResultField(result, 'uavAttitudeSetpoint', 'vehicleAttitudeSetpoint');
+uavActualThrust = localResultField(result, 'uavActualThrustN', 'vehicleActualThrustN');
+uavCableForce = localResultField(result, 'uavCableForceN', 'vehicleCableForceN');
+uavCableFeedforward = localResultField(result, 'uavCableForceFeedforwardN', 'vehicleCableForceFeedforwardN');
 if ~isempty(uavPosition)
     for uavIndex = 1:size(uavPosition, 2)
         T.(sprintf('uav%d_x_m', uavIndex)) = squeeze(uavPosition(:, uavIndex, 1));
@@ -88,6 +107,11 @@ if ~isempty(uavAttitudeSetpoint)
         T.(sprintf('uav%d_yaw_sp_rad', uavIndex)) = squeeze(uavAttitudeSetpoint(:, uavIndex, 3));
     end
 end
+if ~isempty(uavActualThrust)
+    for uavIndex = 1:size(uavActualThrust, 2)
+        T.(sprintf('uav%d_actual_thrust_rate_nps', uavIndex)) = localSignalRate(result.time, uavActualThrust(:, uavIndex));
+    end
+end
 if isfield(result, 'uavControlMode') && ~isempty(result.uavControlMode)
     for uavIndex = 1:size(result.uavControlMode, 2)
         T.(sprintf('uav%d_control_mode', uavIndex)) = result.uavControlMode(:, uavIndex);
@@ -101,6 +125,25 @@ end
 if isfield(result, 'tensions') && ~isempty(result.tensions)
     for uavIndex = 1:size(result.tensions, 2)
         T.(sprintf('uav%d_tension_n', uavIndex)) = result.tensions(:, uavIndex);
+    end
+end
+if isfield(result, 'cableLengthsM') && ~isempty(result.cableLengthsM)
+    for uavIndex = 1:size(result.cableLengthsM, 2)
+        T.(sprintf('uav%d_cable_length_m', uavIndex)) = result.cableLengthsM(:, uavIndex);
+    end
+end
+if ~isempty(uavCableForce)
+    for uavIndex = 1:size(uavCableForce, 2)
+        T.(sprintf('uav%d_cable_force_x_n', uavIndex)) = squeeze(uavCableForce(:, uavIndex, 1));
+        T.(sprintf('uav%d_cable_force_y_n', uavIndex)) = squeeze(uavCableForce(:, uavIndex, 2));
+        T.(sprintf('uav%d_cable_force_z_n', uavIndex)) = squeeze(uavCableForce(:, uavIndex, 3));
+    end
+end
+if ~isempty(uavCableFeedforward)
+    for uavIndex = 1:size(uavCableFeedforward, 2)
+        T.(sprintf('uav%d_cable_ff_x_n', uavIndex)) = squeeze(uavCableFeedforward(:, uavIndex, 1));
+        T.(sprintf('uav%d_cable_ff_y_n', uavIndex)) = squeeze(uavCableFeedforward(:, uavIndex, 2));
+        T.(sprintf('uav%d_cable_ff_z_n', uavIndex)) = squeeze(uavCableFeedforward(:, uavIndex, 3));
     end
 end
 
@@ -142,4 +185,16 @@ if isfield(result, 'desiredPosition') && ~isempty(result.desiredPosition)
 else
     desiredPosition = result.referencePosition;
 end
+end
+
+function rate = localSignalRate(time, values)
+values = reshape(values, [], 1);
+rate = zeros(size(values));
+if numel(values) < 2 || numel(time) < 2
+    return;
+end
+dt = diff(time(:));
+dt(dt <= 0) = eps;
+rate(2:end) = diff(values) ./ dt;
+rate(1) = rate(2);
 end

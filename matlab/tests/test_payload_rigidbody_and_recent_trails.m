@@ -29,7 +29,9 @@ function testSimulationExportsPayloadRigidBodyFields(testCase)
 rootDir = fileparts(fileparts(fileparts(mfilename('fullpath'))));
 scenario = fc_load_scenario(fullfile(rootDir, 'configs', 'scenarios', 'fc200_box_lift_100kg.json'));
 scenario.solver.t_end_s = 0.25;
+scenario.solver.max_t_end_s = 0.25;
 scenario.solver.dt_s = 0.05;
+scenario.solver.stop_condition = 'fixed_time';
 
 result = fc_simulate_scenario(scenario);
 

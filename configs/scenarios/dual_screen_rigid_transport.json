@@ -1,0 +1,287 @@
+{
+  "_comment": "Main MATLAB dual-UAV rigid screen transport demo. Uses two independent cables only; no Y-shaped junction is modeled.",
+  "meta": {
+    "name": "dual_screen_rigid_transport",
+    "description": "\u53cc\u673a\u540a\u5c4f\u7269\u7406\u4eff\u771f\uff0c\u6267\u884cO-A-B-B\u81ea\u65cb-C-D-D'-A-O\u8fd1\u4f3c\u6b63\u65b9\u5f62\u8f68\u8ff9\uff0c\u5c4f\u5e55\u4ec5\u53d7\u91cd\u529b\u3001\u540a\u7d22\u5f20\u529b\u548c\u963b\u5c3c\u5f71\u54cd\u3002",
+    "preset_family": "fc30_public",
+    "random_seed": 86,
+    "role": "primary_demo",
+    "status": "current",
+    "recommended": true,
+    "display_name": "\u53cc\u673a\u540a\u5c4f"
+  },
+  "vehicle": {
+    "preset": "fc30_public",
+    "count": 2,
+    "actuator_time_constant_s": 0.16,
+    "dynamics": {
+      "enabled": true,
+      "max_tilt_rad": 0.24,
+      "max_body_rate_rads": [0.9, 0.9, 0.60],
+      "max_velocity_mps": 0.75,
+      "max_accel_mps2": 0.90,
+      "target_step_scale": 4.0,
+      "attitude_damping": 0.26,
+      "min_uav_separation_m": 2.1,
+      "min_payload_clearance_m": 2.10
+    },
+    "visual": {
+      "radius_m": 0.45
+    }
+  },
+  "payload": {
+    "mass_kg": 12.0,
+    "shape": "screen_panel",
+    "size_m": [2.4, 0.08, 1.35],
+    "inertia_kgm2": [1.83, 7.56, 5.77],
+    "center_of_mass_body_m": [0.0, 0.0, 0.0],
+    "linear_damping": [2.00, 2.00, 1.20],
+    "angular_damping": [25.0, 25.0, 1.2],
+    "ground_contact_damping": {
+      "linear_xy": 0.18,
+      "angular": 0.10
+    },
+    "max_attitude_rad": [0.08, 0.08, 3.1415926536],
+    "max_body_rate_rads": [0.28, 0.28, 0.18],
+    "flexible": {
+      "enabled": false,
+      "model": "reserved"
+    },
+    "attach_points_body_m": [
+      [-0.95, 0.0, 0.675],
+      [0.95, 0.0, 0.675]
+    ]
+  },
+  "cables": {
+    "length_m": 1.8,
+    "constraint_mode": "taut",
+    "min_tension_n": 0.0,
+    "max_tension_n": 380.0,
+    "stiffness_npm": 2400.0,
+    "damping_nsm": 220.0,
+    "engagement_smoothing_m": 0.12,
+    "damping_gain": 0.18
+  },
+  "formation": {
+    "type": "dual_abreast",
+    "yaw_follow_gain": 1.0,
+    "yaw_lead_limit_rad": 0.0,
+    "anchors_body_m": [
+      [-1.30, 0.0, 2.5006],
+      [1.30, 0.0, 2.5006]
+    ]
+  },
+  "mission": {
+    "route": {
+      "side_length_m": 1.2,
+      "corner_radius_m": 0.30,
+      "turn_direction": "ccw",
+      "turn_center_m": [0.30, 0.90, 1.2],
+      "points_m": {
+        "O": [0.0, 0.0, 0.0],
+        "A": [0.0, 0.0, 1.2],
+        "B": [1.2, 0.0, 1.2],
+        "C": [1.2, 1.2, 1.2],
+        "D": [0.30, 1.2, 1.2],
+        "D_prime": [0.0, 0.90, 1.2]
+      },
+      "relation": "O-A-B-Bspin-C-D-arcDprime-A-O near-square"
+    },
+    "landing": {
+      "mode": "slack_cable_land_connected",
+      "payload_ground_height_m": 0.0,
+      "uav_landed_altitude_m": 0.03,
+      "uav_land_horizontal_mode": "in_place_after_release",
+      "uav_approach_altitude_m": 0.8,
+      "uav_approach_tolerance_m": 0.25,
+      "uav_touchdown_offsets_body_m": [
+        [-1.2, 0.0, 0.03],
+        [1.2, 0.0, 0.03]
+      ],
+      "payload_place_tolerance_m": 0.15,
+      "uav_land_tolerance_m": 0.50
+    }
+  },
+  "controller": {
+    "payload_tracking": "passive_cable_metrics_only",
+    "payload_attitude_control": "cable_wrench",
+    "tension_allocator": "none_for_uav_formation_physics",
+    "self_stabilize_enabled": true,
+    "vehicle_tracking": "px4_self_stabilized_load_transport",
+    "transport_control": "uav_formation_physics",
+    "swing_adaptive_gain": false,
+    "gains": {
+      "payload_position_kp": [0.0, 0.0, 0.0],
+      "payload_position_kd": [0.0, 0.0, 0.0],
+      "payload_control_accel_limit_mps2": [0.0, 0.0, 0.0],
+      "payload_attitude_kp": [0.0, 0.0, 0.0],
+      "payload_attitude_kd": [0.0, 0.0, 0.0],
+      "swing_kp": 0.75,
+      "swing_kd": 0.95,
+      "vehicle_position_kp": [0.90, 0.90, 1.40],
+      "vehicle_position_kd": [0.75, 0.75, 1.05],
+      "vehicle_velocity_kp": [1.20, 1.20, 1.80],
+      "vehicle_velocity_ki": [0.02, 0.02, 0.05],
+      "formation_center_error_gain": [0.35, 0.35, 0.12],
+      "formation_center_velocity_gain": [0.30, 0.30, 0.12],
+      "formation_center_correction_limit_m": [0.20, 0.20, 0.06],
+      "formation_yaw_error_gain": 0.25,
+      "formation_yaw_rate_gain": 0.60,
+      "formation_yaw_correction_limit_rad": 0.20,
+      "vehicle_cable_force_feedforward_gain": [0.7, 0.7, 0.9],
+      "vehicle_cable_force_filter_tau_s": 0.45,
+      "vehicle_cable_force_slew_limit_nps": 450.0,
+      "payload_attitude_soft_limit_start_ratio": 0.70,
+      "payload_attitude_soft_limit_kp": 1500.0,
+      "payload_attitude_soft_limit_kd": 100.0,
+      "payload_attitude_soft_limit_overshoot_kp": 4500.0,
+      "vehicle_attitude_kp": [3.2, 3.2, 1.55],
+      "vehicle_rate_kd": [2.0, 2.0, 1.20],
+      "vehicle_integral_limit": [0.35, 0.35, 0.30],
+      "load_position_lead_gain": [0.0, 0.0, 0.0],
+      "load_position_lead_limit_m": [0.0, 0.0, 0.0],
+      "load_velocity_follow_gain": 0.0,
+      "cable_direction_lead_gain": [0.0, 0.0, 0.0],
+      "cable_direction_velocity_lead_gain": [0.0, 0.0, 0.0],
+      "cable_direction_position_lead_gain": [0.0, 0.0, 0.0],
+      "cable_direction_lead_limit_m": [0.0, 0.0, 0.0]
+    }
+  },
+  "disturbance": {
+    "wind_mode": "steady",
+    "wind_base_mps": [0.0, 0.0, 0.0],
+    "gust_schedule": [],
+    "sensor_noise_std": {
+      "position_m": 0.001,
+      "velocity_mps": 0.004
+    },
+    "comm_delay_s": 0.0
+  },
+  "faults": {
+    "enabled": false,
+    "events": []
+  },
+  "solver": {
+    "t_start_s": 0.0,
+    "t_end_s": 655.0,
+    "max_t_end_s": 800.0,
+    "dt_s": 0.25,
+    "integrator": "rk4",
+    "stop_condition": "payload_settled_at_final",
+    "terminal_position_tolerance_m": 0.15,
+    "terminal_speed_tolerance_mps": 0.08,
+    "terminal_attitude_tolerance_rad": 0.12,
+    "terminal_hold_s": 2.0
+  },
+  "reference": {
+    "profile": "s_curve_transport",
+    "heading_mode": "yaw_waypoints",
+    "max_speed_mps": 0.06,
+    "max_accel_mps2": 0.025,
+    "max_jerk_mps3": 0.015,
+    "corner_blend_fraction": 0.28,
+    "yaw_blend_fraction": 0.0,
+    "turn_speed_scale": 0.25,
+    "segment_duration_s": [30.0, 15.0, 60.0, 15.0, 105.0, 60.0, 15.0, 65.0, 15.0, 90.0, 15.0, 55.0, 20.0, 50.0, 40.0],
+    "segment_hold_s": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+    "segment_labels": [
+      "lift_to_A",
+      "hover_A_initial",
+      "translate_A_to_B_fore_aft",
+      "hover_B",
+      "spin_left_90_at_B",
+      "translate_B_to_C",
+      "hover_C",
+      "translate_C_to_D",
+      "hover_D",
+      "arc_D_to_Dprime_left_90",
+      "hover_Dprime",
+      "translate_Dprime_to_A",
+      "hover_A_final",
+      "place_payload_to_O",
+      "uav_land"
+    ],
+    "segment_path_types": [
+      "linear",
+      "hold",
+      "linear",
+      "hold",
+      "hold",
+      "linear",
+      "hold",
+      "linear",
+      "hold",
+      "arc_ccw",
+      "hold",
+      "linear",
+      "hold",
+      "linear",
+      "hold"
+    ],
+    "segment_arc_centers_m": [
+      [0.0, 0.0, 0.0],
+      [0.0, 0.0, 0.0],
+      [0.0, 0.0, 0.0],
+      [0.0, 0.0, 0.0],
+      [0.0, 0.0, 0.0],
+      [0.0, 0.0, 0.0],
+      [0.0, 0.0, 0.0],
+      [0.0, 0.0, 0.0],
+      [0.0, 0.0, 0.0],
+      [0.30, 0.90, 1.2],
+      [0.0, 0.0, 0.0],
+      [0.0, 0.0, 0.0],
+      [0.0, 0.0, 0.0],
+      [0.0, 0.0, 0.0],
+      [0.0, 0.0, 0.0]
+    ],
+    "waypoints": [
+      [0.0, 0.0, 0.0],
+      [0.0, 0.0, 1.2],
+      [0.0, 0.0, 1.2],
+      [1.2, 0.0, 1.2],
+      [1.2, 0.0, 1.2],
+      [1.2, 0.0, 1.2],
+      [1.2, 1.2, 1.2],
+      [1.2, 1.2, 1.2],
+      [0.30, 1.2, 1.2],
+      [0.30, 1.2, 1.2],
+      [0.0, 0.90, 1.2],
+      [0.0, 0.90, 1.2],
+      [0.0, 0.0, 1.2],
+      [0.0, 0.0, 1.2],
+      [0.0, 0.0, 0.0],
+      [0.0, 0.0, 0.0]
+    ],
+    "yaw_waypoints_rad": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.5707963268,
+      1.5707963268,
+      1.5707963268,
+      1.5707963268,
+      1.5707963268,
+      3.1415926536,
+      3.1415926536,
+      3.1415926536,
+      3.1415926536,
+      3.1415926536,
+      3.1415926536
+    ]
+  },
+  "scene": {
+    "obstacles": []
+  },
+  "outputs": {
+    "export_csv": true,
+    "export_metrics_json": true,
+    "export_animation": true,
+    "animation_max_frames": 260,
+    "animation_delay_s": 0.08,
+    "recent_trail_duration_s": 3.0,
+    "figure_style": "cn_paper"
+  }
+}

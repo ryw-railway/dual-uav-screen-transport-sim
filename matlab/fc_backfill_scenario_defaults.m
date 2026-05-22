@@ -19,6 +19,19 @@ if ~isfield(scenario.payload, 'size_m') || isempty(scenario.payload.size_m)
     end
 end
 
+% --- payload.flexible reserved interface for screen payloads ---
+if strcmp(char(string(scenario.payload.shape)), 'screen_panel')
+    if ~isfield(scenario.payload, 'flexible') || isempty(scenario.payload.flexible)
+        scenario.payload.flexible = struct();
+    end
+    if ~isfield(scenario.payload.flexible, 'enabled') || isempty(scenario.payload.flexible.enabled)
+        scenario.payload.flexible.enabled = false;
+    end
+    if ~isfield(scenario.payload.flexible, 'model') || isempty(scenario.payload.flexible.model)
+        scenario.payload.flexible.model = 'reserved';
+    end
+end
+
 % --- payload.center_of_mass_body_m ---
 if ~isfield(scenario.payload, 'center_of_mass_body_m') || isempty(scenario.payload.center_of_mass_body_m)
     scenario.payload.center_of_mass_body_m = [0, 0, 0];

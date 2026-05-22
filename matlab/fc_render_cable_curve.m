@@ -29,7 +29,8 @@ controlPoint = midPoint + [0 0 -sag];
 
 t = linspace(0, 1, max(3, round(samples)))';
 points = (1 - t).^2 .* payloadPoint + 2 .* (1 - t) .* t .* controlPoint + t.^2 .* uavPoint;
-handle = plot3(ax, points(:, 1), points(:, 2), points(:, 3), '-', 'Color', color, 'LineWidth', lineWidth);
+handle = plot3(ax, points(:, 1), points(:, 2), points(:, 3), '-', ...
+    'Color', color, 'LineWidth', lineWidth, 'HandleVisibility', 'off');
 end
 
 function value = localField(options, fieldName, defaultValue)

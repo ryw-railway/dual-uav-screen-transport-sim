@@ -55,11 +55,29 @@ verifyFalse(testCase, command.emergency_hold_active);
 verifyEqual(testCase, command.control_mode, 'load_transport');
 end
 
+function testCableFeedforwardFilteringHonorsTauAndSlewLimit(testCase)
+scenario = localScenario();
+scenario.controller.gains.vehicle_cable_force_feedforward_gain = [1.0 1.0 1.0];
+scenario.controller.gains.vehicle_cable_force_filter_tau_s = 0.4;
+scenario.controller.gains.vehicle_cable_force_slew_limit_nps = 100.0;
+vehicleState = localVehicleState([0 0 2], [0 0 0], [0 0 0], [0 0 0]);
+target = localTarget([0 0 2], [0 0 0], 'load_transport');
+target.dt_s = 0.1;
+target.cable_force_feedforward_prev_n = [0 0 0];
+
+command = fc_vehicle_controller(vehicleState, target, scenario, 1, 200.0);
+
+verifyEqual(testCase, command.cable_force_feedforward_n, [0 0 -10], 'AbsTol', 1e-12);
+verifyLessThan(testCase, abs(command.cable_force_feedforward_n(3)), 200.0);
+end
+
 function testSimulationExportsSelfStabilizedDiagnostics(testCase)
 rootDir = fileparts(fileparts(fileparts(mfilename('fullpath'))));
 scenario = fc_load_scenario(fullfile(rootDir, 'configs', 'scenarios', 'fc200_box_lift_100kg.json'));
 scenario.solver.t_end_s = 0.2;
+scenario.solver.max_t_end_s = 0.2;
 scenario.solver.dt_s = 0.1;
+scenario.solver.stop_condition = 'fixed_time';
 
 result = fc_simulate_scenario(scenario);
 
@@ -73,14 +91,14 @@ verifyTrue(testCase, isfield(result, 'uavSafetyLimited'));
 verifyTrue(testCase, isfield(result, 'uavEmergencyHoldActive'));
 verifySize(testCase, result.uavPositionSetpoint, [numel(result.time), 4, 3]);
 verifySize(testCase, result.uavControlMode, [numel(result.time), 4]);
-verifyFalse(testCase, any(result.uavSelfStabilizeActive(:)));
+verifyTrue(testCase, any(result.uavSelfStabilizeActive(:)));
 end
 
 function testFc200ScenarioUsesSelfStabilizedLoadTransport(testCase)
 rootDir = fileparts(fileparts(fileparts(mfilename('fullpath'))));
 scenario = fc_load_scenario(fullfile(rootDir, 'configs', 'scenarios', 'fc200_box_lift_100kg.json'));
 
-verifyFalse(testCase, fc_controller_self_stabilize_enabled(scenario));
+verifyTrue(testCase, fc_controller_self_stabilize_enabled(scenario));
 verifyEqual(testCase, char(string(scenario.controller.vehicle_tracking)), 'px4_self_stabilized_load_transport');
 verifyLessThanOrEqual(testCase, scenario.payload.mass_kg, 200);
 verifyTrue(testCase, isfield(scenario.vehicle.dynamics, 'max_velocity_mps'));

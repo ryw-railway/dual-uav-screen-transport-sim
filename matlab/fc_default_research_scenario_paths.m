@@ -14,8 +14,8 @@ end
 
 catalog = fc_scenario_catalog(scenariosDir);
 
-% Exclude legacy and fault_study scenarios from default research suite
-active = catalog(~strcmp({catalog.status}, 'legacy') & ...
+% Exclude legacy, calibration-only, and fault-study scenarios from default research suite.
+active = catalog(strcmp({catalog.status}, 'current') & ...
                  ~strcmp({catalog.role}, 'fault_study'));
 if isempty(active)
     active = catalog;

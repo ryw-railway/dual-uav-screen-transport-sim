@@ -28,6 +28,33 @@ verifyLessThanOrEqual(testCase, abs(command.desired_euler_rad(2)), scenario.vehi
 verifyEqual(testCase, command.desired_euler_rad(1), 0, 'AbsTol', 1e-9);
 end
 
+function testTiltTargetAccountsForYawSetpoint(testCase)
+scenario = localScenario();
+vehicleState = localVehicleState([0 0 2], [0 0 0], [0 0 pi / 2], [0 0 0]);
+target = localTarget([0 0 2], [2 0 0]);
+target.yaw = pi / 2;
+
+command = fc_vehicle_controller(vehicleState, target, scenario, 1, 0);
+
+verifyGreaterThan(testCase, command.desired_euler_rad(1), 0);
+verifyEqual(testCase, command.desired_euler_rad(2), 0, 'AbsTol', 1e-9);
+verifyEqual(testCase, command.desired_euler_rad(3), pi / 2, 'AbsTol', 1e-9);
+end
+
+function testCableForceVectorFeedforwardCompensatesDisturbance(testCase)
+scenario = localScenario();
+vehicleState = localVehicleState([0 0 2], [0 0 0], [0 0 0], [0 0 0]);
+target = localTarget([0 0 2], [0 0 0]);
+cableForce = [120 0 -180];
+
+command = fc_vehicle_controller(vehicleState, target, scenario, 1, cableForce);
+
+verifyEqual(testCase, command.cable_force_feedforward_n, cableForce, 'AbsTol', 1e-9);
+verifyLessThan(testCase, command.desired_euler_rad(2), 0);
+verifyEqual(testCase, command.desired_euler_rad(1), 0, 'AbsTol', 1e-9);
+verifyEqual(testCase, command.thrust_n, scenario.vehicle.mass_kg * 9.81 - cableForce(3), 'AbsTol', 1e-6);
+end
+
 function testBodyRateErrorProducesDampingTorque(testCase)
 scenario = localScenario();
 vehicleState = localVehicleState([0 0 2], [0 0 0], [0 0 0], [0.5 -0.25 0.1]);
@@ -58,7 +85,9 @@ function testSimulationExportsPx4Diagnostics(testCase)
 rootDir = fileparts(fileparts(fileparts(mfilename('fullpath'))));
 scenario = fc_load_scenario(fullfile(rootDir, 'configs', 'scenarios', 'fc200_box_lift_100kg.json'));
 scenario.solver.t_end_s = 0.2;
+scenario.solver.max_t_end_s = 0.2;
 scenario.solver.dt_s = 0.1;
+scenario.solver.stop_condition = 'fixed_time';
 
 result = fc_simulate_scenario(scenario);
 

@@ -37,3 +37,11 @@ verifyEqual(testCase, remainder, 0.0);
 verifyTrue(testCase, shouldStop);
 end
 
+function testFrameAdvanceCanBeCappedForSmoothUiPlayback(testCase)
+[nextIndex, remainder, shouldStop] = fc_app_playback_step(10, 100, 0.05, 0.30, 1.0, 0.0, 1);
+
+verifyEqual(testCase, nextIndex, 11);
+verifyEqual(testCase, remainder, 0.0);
+verifyFalse(testCase, shouldStop);
+end
+

@@ -27,7 +27,7 @@ app.State = struct( ...
 );
 
 app.UIFigure = uifigure( ...
-    'Name', '四机协同吊运科研仿真平台', ...
+    'Name', '多机协同吊运科研仿真平台', ...
     'Position', [70, 50, 1480, 900], ...
     'Color', [0.98, 0.985, 0.995] ...
 );
@@ -44,7 +44,7 @@ header.Padding = [0, 0, 0, 0];
 
 app.ScenarioDropDown = uidropdown(header, ...
     'Items', localScenarioItems(configsDir), ...
-    'Value', 'hover_lift_fc30.json');
+    'Value', 'dual_screen_rigid_transport.json');
 app.OutputField = uieditfield(header, 'text', 'Value', outputDefault);
 app.StyleDropDown = uidropdown(header, 'Items', {'cn_paper', 'en_paper'}, 'Value', 'cn_paper');
 app.PreviewButton = uibutton(header, 'Text', '刷新预览');
@@ -83,6 +83,7 @@ app.LoadTempButton.ButtonPushedFcn = @(~, ~) loadTempScenario();
 app.SaveTempButton.ButtonPushedFcn = @(~, ~) saveTempScenario();
 app.OpenOutputButton.ButtonPushedFcn = @(~, ~) openOutputDir();
 app.ScenarioDropDown.ValueChangedFcn = @(~, ~) loadAndRender();
+app.RenderResultForTest = @renderResult;
 
 loadAndRender();
 
@@ -406,13 +407,16 @@ loadAndRender();
             app.ExportLog.Value = {'请先运行仿真，再导出结果。'};
             return;
         end
+        stopTimerIfNeeded();
+        app.State.isPlaying = false;
+        app.State.playbackRemainderS = 0.0;
         outputDir = app.OutputField.Value;
         fc_export_results(app.State.result, app.State.scenario, outputDir);
         app.State.lastExportDir = outputDir;
         app.ExportLog.Value = {
             '导出完成。';
             ['输出目录: ' outputDir];
-            '已生成 timeseries.csv / timeseries.mat / metrics.json / run_manifest.json / figures/summary.png'
+            '已生成 timeseries.csv / timeseries.mat / metrics.json / run_manifest.json / figures/summary.png / figures/summary_cn.png / figures/summary_en.png'
         };
         app.StatusLabel.Text = sprintf('导出完成: %s', outputDir);
     end
@@ -456,7 +460,7 @@ loadAndRender();
             sprintf('tension_allocator: %s', localValueToString(scenario.controller.tension_allocator))
             sprintf('uav_tracking: %s', localValueToString(scenario.controller.vehicle_tracking))
             sprintf('self_stabilize_enabled: %s', localValueToString(fc_controller_self_stabilize_enabled(scenario)))
-            sprintf('anti_swing_mode: %s', localValueToString(scenario.controller.anti_swing_mode))
+            sprintf('anti_swing_mode: %s', localValueToString(localStructField(scenario.controller, 'anti_swing_mode', 'none')))
         };
         distCore = scenario.disturbance;
         if isfield(distCore, 'sensor_noise_std')
@@ -488,13 +492,22 @@ loadAndRender();
         app.SpacingLabel.Text = '编队间距 = -';
     end
 
-    function renderResult()
+    function renderResult(varargin)
+        if nargin >= 1
+            app.State.result = varargin{1};
+        end
+        if nargin >= 2
+            app.State.scenario = varargin{2};
+        end
         if ~localAppReady(app) || ~localAxesReady(app.TrajectoryAxes) || ~localAxesReady(app.TopViewAxes) || ...
                 ~localAxesReady(app.SwingAxes) || ~localAxesReady(app.ThrustAxes)
             stopTimerIfNeeded();
             return;
         end
         result = app.State.result;
+        if ~isstruct(result) || isempty(result)
+            return;
+        end
 
         localDeleteGraphics(app.State.graphics);
         app.State.graphics = struct();
@@ -515,14 +528,14 @@ loadAndRender();
         app.State.graphics.payloadBoxCenter = gobjects(0);
         scenario = app.State.scenario;
         if localPayloadIsBox(scenario)
-            half = scenario.payload.size_m / 2;
             faces = [1 2 3 4; 5 6 7 8; 1 2 6 5; 2 3 7 6; 3 4 8 7; 4 1 5 8];
             app.State.graphics.payloadBoxPatch = patch(app.TrajectoryAxes, ...
                 'Vertices', nan(8, 3), 'Faces', faces, ...
                 'FaceColor', [0.86 0.48 0.18], 'FaceAlpha', 0.28, ...
                 'EdgeColor', [0.35 0.18 0.08], 'LineWidth', 1.0, 'Visible', 'off');
-            app.State.graphics.payloadBoxMarkers = scatter3(app.TrajectoryAxes, nan, nan, nan, 36, 'filled', ...
-                'MarkerFaceColor', [0.95 0.78 0.22], 'MarkerEdgeColor', [0.2 0.12 0.02], 'Visible', 'off');
+            app.State.graphics.payloadBoxMarkers = scatter3(app.TrajectoryAxes, nan(1,4), nan(1,4), nan(1,4), 36, 'filled', ...
+                'MarkerFaceColor', [0.95 0.78 0.22], 'MarkerEdgeColor', [0.2 0.12 0.02], ...
+                'SizeData', 36 * ones(1,4), 'Visible', 'off');
             app.State.graphics.payloadBoxCenter = scatter3(app.TrajectoryAxes, nan, nan, nan, 46, 'filled', ...
                 'Marker', 'o', 'MarkerFaceColor', [0.05 0.12 0.22], 'MarkerEdgeColor', [1 1 1], ...
                 'LineWidth', 0.8, 'Visible', 'off');
@@ -542,13 +555,13 @@ loadAndRender();
             app.State.graphics.cableLines(uavIndex) = plot3(app.TrajectoryAxes, nan(1, 2), nan(1, 2), nan(1, 2), '-', ...
                 'Color', [0.45, 0.45, 0.45], 'LineWidth', 1.2, 'HandleVisibility', 'off');
         end
-        app.State.graphics.uavModelHandles = gobjects(0);
+        app.State.graphics.uavModelHandles = cell(uavCount, 1);
         app.State.graphics.obstacleHandles = gobjects(0);
         app.State.graphics.cableCurveHandles = gobjects(0);
         if isfield(result, 'sceneObstacles') && ~isempty(result.sceneObstacles)
             app.State.graphics.obstacleHandles = fc_render_scene_obstacles(app.TrajectoryAxes, result.sceneObstacles);
         end
-        legend(app.TrajectoryAxes, 'Location', 'best');
+        legend(app.TrajectoryAxes, 'Location', 'best', 'AutoUpdate', 'off');
         grid(app.TrajectoryAxes, 'on');
         title(app.TrajectoryAxes, '3D 载荷刚体与四旋翼协同吊运');
         xlabel(app.TrajectoryAxes, 'X (m)');
@@ -587,7 +600,7 @@ loadAndRender();
         grid(app.TopViewAxes, 'on');
         axis(app.TopViewAxes, 'equal');
         localApplyTopViewLimits(app);
-        legend(app.TopViewAxes, 'Location', 'best');
+        legend(app.TopViewAxes, 'Location', 'best', 'AutoUpdate', 'off');
 
         cla(app.SwingAxes);
         plot(app.SwingAxes, result.time, result.swingAngleRad * 180 / pi, 'LineWidth', 1.6, 'Color', [0.85, 0.35, 0.18]);
@@ -596,7 +609,8 @@ loadAndRender();
         cla(app.ThrustAxes);
         plot(app.ThrustAxes, result.time, result.vehicleThrustRatio, 'LineWidth', 1.1);
         grid(app.ThrustAxes, 'on');
-        legend(app.ThrustAxes, {'UAV1', 'UAV2', 'UAV3', 'UAV4'}, 'Location', 'best');
+        legend(app.ThrustAxes, localSeriesLabels('UAV', size(result.vehicleThrustRatio, 2)), ...
+            'Location', 'best', 'AutoUpdate', 'off');
 
         metricNames = fieldnames(result.metrics);
         metricValues = struct2cell(result.metrics);
@@ -774,21 +788,34 @@ loadAndRender();
             end
         end
 
-        if lightweight
-            localSetVisible(app.State.graphics.uavModelHandles, false);
-        else
-            localDeleteGraphics(app.State.graphics.uavModelHandles);
-            app.State.graphics.uavModelHandles = gobjects(0);
-        end
         visualScale = localUavVisualScale(scenario);
-        if ~lightweight
-            for k = 1:size(vehiclePoints, 1)
+        if lightweight
+            if iscell(app.State.graphics.uavModelHandles)
+                for k = 1:numel(app.State.graphics.uavModelHandles)
+                    localSetVisible(app.State.graphics.uavModelHandles{k}, false);
+                end
+            else
+                localSetVisible(app.State.graphics.uavModelHandles, false);
+            end
+        else
+            nUav = size(vehiclePoints, 1);
+            if ~iscell(app.State.graphics.uavModelHandles)
+                app.State.graphics.uavModelHandles = cell(nUav, 1);
+            end
+            for k = 1:nUav
                 thrustRatio = 0.0;
                 if isfield(result, 'vehicleThrustRatio') && ~isempty(result.vehicleThrustRatio)
                     thrustRatio = result.vehicleThrustRatio(index, k);
                 end
-                app.State.graphics.uavModelHandles = [app.State.graphics.uavModelHandles; ...
-                    fc_render_vehicle_model(app.TrajectoryAxes, vehiclePoints(k, :), vehicleEuler(k, :), visualScale, thrustRatio)];
+                if numel(app.State.graphics.uavModelHandles) >= k
+                    existingHandles = app.State.graphics.uavModelHandles{k};
+                else
+                    existingHandles = [];
+                end
+                app.State.graphics.uavModelHandles{k} = fc_update_vehicle_model( ...
+                    app.TrajectoryAxes, existingHandles, vehiclePoints(k, :), ...
+                    vehicleEuler(k, :), visualScale, thrustRatio);
+                localSetVisible(app.State.graphics.uavModelHandles{k}, true);
             end
         end
 
@@ -874,7 +901,7 @@ loadAndRender();
         app.State.playTimer = timer( ...
             'ExecutionMode', 'fixedSpacing', ...
             'BusyMode', 'drop', ...
-            'Period', 0.05, ...
+            'Period', 0.10, ...
             'TimerFcn', @(~, ~) onTimerTick() ...
         );
         app.State.isPlaying = true;
@@ -885,6 +912,9 @@ loadAndRender();
         stopTimerIfNeeded();
         app.State.isPlaying = false;
         app.State.playbackRemainderS = 0.0;
+        if ~isempty(app.State.result) && localAppReady(app) && ~app.State.isPreviewing
+            previewFrame(app.State.playIndex, false);
+        end
     end
 
     function resetAnimation()
@@ -895,6 +925,7 @@ loadAndRender();
     end
 
     function localSliderChanging(app, index)
+        stopTimerIfNeeded();
         app.State.isDraggingSlider = true;
         app.State.playbackRemainderS = 0.0;
         previewFrame(index, true);
@@ -927,13 +958,14 @@ loadAndRender();
         app.State.lastPlaybackTick = tic;
         speedFactor = localSpeedFactor(app.SpeedDropDown.Value);
         sampleDt = localResultSampleTime(result);
+        maxFrameAdvance = localMaxPlaybackFrameAdvance(speedFactor);
         [nextIndex, app.State.playbackRemainderS, shouldStop] = fc_app_playback_step( ...
-            app.State.playIndex, frameCount, sampleDt, elapsedSeconds, speedFactor, app.State.playbackRemainderS);
+            app.State.playIndex, frameCount, sampleDt, elapsedSeconds, speedFactor, app.State.playbackRemainderS, maxFrameAdvance);
         if nextIndex == app.State.playIndex
             drawnow limitrate;
             return;
         end
-        previewFrame(nextIndex, false);
+        previewFrame(nextIndex, true);
         drawnow limitrate;
         if shouldStop
             pauseAnimation();
@@ -1014,9 +1046,19 @@ end
 
 function items = localScenarioItems(configsDir)
 catalog = fc_scenario_catalog(configsDir);
-items = {catalog.file_name};
+coreItems = {
+    'dual_screen_rigid_transport.json'
+    'hover_lift_fc30.json'
+    'straight_transport_fc30.json'
+    'turn_transport_fc100.json'
+    'slit_passage_fc30.json'
+    'horizontal_gap_fc30.json'
+    'fc200_box_lift_100kg.json'
+};
+availableItems = string({catalog.file_name});
+items = reshape(coreItems(ismember(string(coreItems), availableItems)), 1, []);
 if isempty(items)
-    items = {'fc200_box_lift_100kg.json'};
+    items = {'dual_screen_rigid_transport.json'};
 end
 end
 
@@ -1167,7 +1209,7 @@ flat.description = string(scenario.meta.description);
 flat.preset = string(scenario.vehicle.preset);
 flat.payload_mass_kg = scenario.payload.mass_kg;
 flat.cable_length_m = scenario.cables.length_m;
-flat.anti_swing_mode = string(scenario.controller.anti_swing_mode);
+flat.anti_swing_mode = string(localStructField(scenario.controller, 'anti_swing_mode', 'none'));
 flat.wind_mode = string(scenario.disturbance.wind_mode);
 flat.t_end_s = scenario.solver.t_end_s;
 flat.reference_profile = string(scenario.reference.profile);
@@ -1184,6 +1226,16 @@ switch char(string(text))
         factor = 4.0;
     otherwise
         factor = 1.0;
+end
+end
+
+function maxFrameAdvance = localMaxPlaybackFrameAdvance(speedFactor)
+if speedFactor <= 1.0
+    maxFrameAdvance = 1;
+elseif speedFactor <= 2.0
+    maxFrameAdvance = 2;
+else
+    maxFrameAdvance = 4;
 end
 end
 
@@ -1323,7 +1375,8 @@ if localGraphicsReady(graphics.payloadBoxPatch)
 end
 if localGraphicsReady(graphics.payloadBoxMarkers)
     set(graphics.payloadBoxMarkers, 'XData', attachWorld(:, 1), ...
-        'YData', attachWorld(:, 2), 'ZData', attachWorld(:, 3));
+        'YData', attachWorld(:, 2), 'ZData', attachWorld(:, 3), ...
+        'SizeData', 36 * ones(size(attachWorld, 1), 1));
 end
 if localGraphicsReady(graphics.payloadBoxCenter)
     set(graphics.payloadBoxCenter, 'XData', payloadPoint(1), ...
@@ -1607,4 +1660,47 @@ end
 
 function lines = localRunLogLines(result, scenario, outputDir, solverMode)
 lines = fc_format_run_log_lines(result, scenario, outputDir, solverMode);
+end
+
+function labels = localSeriesLabels(prefix, count)
+labels = cell(1, count);
+for index = 1:count
+    labels{index} = sprintf('%s%d', prefix, index);
+end
+end
+
+function vec = localColumnVector(data, targetLength)
+if isempty(data)
+    vec = nan(targetLength, 1);
+    return;
+end
+vec = reshape(data, [], 1);
+if nargin >= 2 && numel(vec) ~= targetLength
+    trimmed = nan(targetLength, 1);
+    nCopy = min(numel(vec), targetLength);
+    trimmed(1:nCopy) = vec(1:nCopy);
+    vec = trimmed;
+end
+end
+
+function localSetLineData3(handle, x, y, z)
+if isempty(handle) || ~isgraphics(handle)
+    return;
+end
+n = max([numel(x), numel(y), numel(z)]);
+set(handle, ...
+    'XData', localColumnVector(x, n), ...
+    'YData', localColumnVector(y, n), ...
+    'ZData', localColumnVector(z, n));
+end
+
+function localSetPointData3(handle, x, y, z)
+if isempty(handle) || ~isgraphics(handle)
+    return;
+end
+xv = localColumnVector(x);
+n = numel(xv);
+yv = localColumnVector(y, n);
+zv = localColumnVector(z, n);
+set(handle, 'XData', xv, 'YData', yv, 'ZData', zv);
 end

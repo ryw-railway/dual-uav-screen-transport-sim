@@ -17,6 +17,9 @@
   "payload": {
     "mass_kg": 38.0,
     "inertia_kgm2": [4.4, 4.2, 5.8],
+    "linear_damping": [8.0, 8.0, 0.2],
+    "angular_damping": [8.0, 8.0, 3.0],
+    "max_attitude_rad": [0.24, 0.24, 3.1415926536],
     "attach_points_body_m": [
       [0.6, 0.45, 0.0],
       [0.6, -0.45, 0.0],
@@ -26,6 +29,7 @@
   },
   "cables": {
     "length_m": 2.2,
+    "constraint_mode": "taut",
     "min_tension_n": 10.0,
     "max_tension_n": 520.0,
     "damping_gain": 0.18
@@ -46,7 +50,7 @@
     "anti_swing_mode": "lqr",
     "gains": {
       "payload_position_kp": [1.8, 1.8, 2.4],
-      "payload_position_kd": [1.4, 1.4, 1.8],
+      "payload_position_kd": [3.0, 3.0, 1.8],
       "payload_attitude_kp": [0.9, 0.9, 0.6],
       "payload_attitude_kd": [0.5, 0.5, 0.3],
       "swing_kp": 0.9,

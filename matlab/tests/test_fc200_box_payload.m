@@ -17,8 +17,29 @@ verifyEqual(testCase, scenario.payload.mass_kg, 100.0, 'AbsTol', 1e-9);
 verifyEqual(testCase, scenario.payload.shape, 'box');
 verifyEqual(testCase, reshape(scenario.payload.size_m, 1, []), [1.6 1.2 0.8], 'AbsTol', 1e-9);
 verifyEqual(testCase, scenario.controller.vehicle_tracking, 'px4_self_stabilized_load_transport');
-verifyFalse(testCase, fc_controller_self_stabilize_enabled(scenario));
+verifyTrue(testCase, fc_controller_self_stabilize_enabled(scenario));
 verifyEqual(testCase, scenario.controller.tension_allocator, 'qp_weighted');
+end
+
+function testFc200BoxScenarioUsesConservativeDemoLimits(testCase)
+rootDir = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+scenario = fc_load_scenario(fullfile(rootDir, 'configs', 'scenarios', 'fc200_box_lift_100kg.json'));
+
+verifyLessThanOrEqual(testCase, scenario.vehicle.dynamics.max_tilt_rad, 15 * pi / 180 + 1e-8);
+verifyLessThanOrEqual(testCase, scenario.vehicle.dynamics.max_velocity_mps, 1.5);
+verifyLessThanOrEqual(testCase, scenario.vehicle.dynamics.max_accel_mps2, 0.8);
+verifyGreaterThanOrEqual(testCase, scenario.payload.angular_damping(1), 2.0);
+verifyGreaterThanOrEqual(testCase, scenario.payload.angular_damping(2), 2.0);
+verifyTrue(testCase, isfield(scenario.payload, 'max_attitude_rad'));
+verifyTrue(testCase, isfield(scenario.payload, 'max_body_rate_rads'));
+verifyLessThanOrEqual(testCase, scenario.controller.gains.payload_control_accel_limit_mps2(1), 0.8);
+verifyLessThanOrEqual(testCase, scenario.controller.gains.payload_attitude_kp(1), 1.2);
+verifyLessThanOrEqual(testCase, scenario.controller.gains.vehicle_velocity_kp(1), 0.7);
+verifyLessThanOrEqual(testCase, scenario.controller.gains.vehicle_attitude_kp(1), 4.5);
+verifyLessThanOrEqual(testCase, scenario.reference.max_speed_mps, 0.22);
+verifyLessThanOrEqual(testCase, scenario.reference.max_accel_mps2, 0.06);
+verifyEqual(testCase, string(scenario.disturbance.wind_mode), "steady");
+verifyEqual(testCase, reshape(scenario.disturbance.wind_base_mps, 1, []), [0 0 0], 'AbsTol', 1e-12);
 end
 
 function testBoxAttachmentPointsAreUniqueTopCorners(testCase)
@@ -45,7 +66,9 @@ function testSimulatedCablesConnectToCorrespondingBoxCorners(testCase)
 rootDir = fileparts(fileparts(fileparts(mfilename('fullpath'))));
 scenario = fc_load_scenario(fullfile(rootDir, 'configs', 'scenarios', 'fc200_box_lift_100kg.json'));
 scenario.solver.t_end_s = 0.5;
+scenario.solver.max_t_end_s = 0.5;
 scenario.solver.dt_s = 0.1;
+scenario.solver.stop_condition = 'fixed_time';
 
 result = fc_simulate_scenario(scenario);
 attachPoints = scenario.payload.attach_points_body_m;
@@ -81,7 +104,8 @@ for index = 1:numel(scenarioPaths)
     names(index) = string(scenario.meta.name);
 end
 
-verifyTrue(testCase, any(names == "fc200_box_lift_100kg"));
+verifyTrue(testCase, any(names == "dual_screen_rigid_transport"));
+verifyFalse(testCase, any(names == "fc200_box_lift_100kg"));
 verifyFalse(testCase, any(names == "fault_derate_fc200_hypothesis"));
 end
 

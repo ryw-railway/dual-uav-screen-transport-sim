@@ -34,8 +34,24 @@ if isfield(result, 'tensions') && ~isempty(result.tensions)
     if ~isfield(metrics, 'max_tension_n')
         metrics.max_tension_n = max(tensionValues);
     end
+    if ~isfield(metrics, 'max_tension_slew_nps')
+        metrics.max_tension_slew_nps = localMaxTensionSlew(result, scenario);
+    end
+    if ~isfield(metrics, 'retension_event_count')
+        metrics.retension_event_count = localRetensionEventCount(result, scenario);
+    end
     if ~isfield(metrics, 'tension_violation_count')
         metrics.tension_violation_count = localTensionViolationCount(result.tensions, scenario);
+    end
+end
+if isfield(result, 'cableLengthsM') && ~isempty(result.cableLengthsM) && ...
+        isfield(scenario, 'cables') && isfield(scenario.cables, 'length_m')
+    lengthError = result.cableLengthsM(:) - scenario.cables.length_m;
+    if ~isfield(metrics, 'max_cable_length_error_m')
+        metrics.max_cable_length_error_m = max(abs(lengthError));
+    end
+    if ~isfield(metrics, 'rms_cable_length_error_m')
+        metrics.rms_cable_length_error_m = sqrt(mean(lengthError .^ 2));
     end
 end
 
@@ -81,10 +97,22 @@ end
 % New stability diagnostics backfill (Phase 2.5)
 if ~isfield(metrics, 'max_payload_attitude_deg')
     if isfield(result, 'payloadEulerRad') && ~isempty(result.payloadEulerRad)
-        metrics.max_payload_attitude_deg = max(vecnorm(result.payloadEulerRad(:, 1:2), 2, 2)) * 180 / pi;
+        wrappedEuler = localWrapAngle(result.payloadEulerRad(:, 1:2));
+        metrics.max_payload_attitude_deg = max(vecnorm(wrappedEuler, 2, 2)) * 180 / pi;
     else
         metrics.max_payload_attitude_deg = NaN;
     end
+end
+if ~isfield(metrics, 'max_payload_prelimit_attitude_deg')
+    if isfield(result, 'payloadEulerPreLimitRad') && ~isempty(result.payloadEulerPreLimitRad)
+        wrappedEuler = localWrapAngle(result.payloadEulerPreLimitRad(:, 1:2));
+        metrics.max_payload_prelimit_attitude_deg = max(vecnorm(wrappedEuler, 2, 2)) * 180 / pi;
+    else
+        metrics.max_payload_prelimit_attitude_deg = metrics.max_payload_attitude_deg;
+    end
+end
+if ~isfield(metrics, 'payload_attitude_limit_active_ratio')
+    metrics.payload_attitude_limit_active_ratio = localLogicalFieldRatio(result, 'payloadAttitudeLimitActive');
 end
 if ~isfield(metrics, 'final_payload_error_m')
     if isfield(result, 'payloadPosition') && isfield(result, 'referencePosition')
@@ -178,6 +206,38 @@ if isfield(scenario, 'cables')
 end
 end
 
+function value = localMaxTensionSlew(result, scenario)
+value = NaN;
+if ~isfield(result, 'tensions') || isempty(result.tensions) || size(result.tensions, 1) < 2
+    return;
+end
+dt = max(localSampleTime(result, scenario), eps);
+value = max(abs(diff(result.tensions, 1, 1)), [], 'all') ./ dt;
+end
+
+function count = localRetensionEventCount(result, scenario)
+count = NaN;
+if ~isfield(result, 'tensions') || isempty(result.tensions) || size(result.tensions, 1) < 2
+    return;
+end
+tensions = result.tensions;
+maxTension = 100.0;
+if isfield(scenario, 'cables') && isfield(scenario.cables, 'max_tension_n')
+    maxTension = double(scenario.cables.max_tension_n);
+end
+lowThreshold = max(5.0, 0.02 .* maxTension);
+highThreshold = max(50.0, 0.25 .* maxTension);
+slewThreshold = 500.0;
+if isfield(scenario, 'cables') && isfield(scenario.cables, 'retension_slew_threshold_nps')
+    slewThreshold = double(scenario.cables.retension_slew_threshold_nps);
+end
+dt = max(localSampleTime(result, scenario), eps);
+wasSlack = tensions(1:end - 1, :) <= lowThreshold;
+becameLoaded = tensions(2:end, :) >= highThreshold;
+rapidReload = (tensions(2:end, :) - tensions(1:end - 1, :)) ./ dt >= slewThreshold;
+count = sum(wasSlack(:) & becameLoaded(:) & rapidReload(:));
+end
+
 function settlingTime = localSettlingTime(time, positionError)
 if isempty(time) || isempty(positionError)
     settlingTime = 0.0;
@@ -191,4 +251,8 @@ for index = 1:numel(time)
         return;
     end
 end
+end
+
+function wrapped = localWrapAngle(angleValue)
+wrapped = mod(angleValue + pi, 2 * pi) - pi;
 end

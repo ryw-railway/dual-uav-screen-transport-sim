@@ -28,7 +28,7 @@ controlAccelNoGravity = localLimitControlAccel(controlAccelNoGravity, scenario);
 controlAccel = controlAccelNoGravity;
 controlAccel(3) = controlAccel(3) + gravity;
 
-antiSwingMode = char(string(scenario.controller.anti_swing_mode));
+antiSwingMode = localAntiSwingMode(scenario);
 swingComp = fc_anti_swing_compensate(swingAngle, swingRate, antiSwingMode, gains);
 if strcmp(antiSwingMode, 'none')
     controlAccel(1) = controlAccel(1) + 0.05 * swingAngle;
@@ -110,6 +110,14 @@ if numel(state) >= 12
 else
     swingAngle = state(7);
     swingRate = state(8);
+end
+end
+
+function mode = localAntiSwingMode(scenario)
+mode = 'none';
+if isfield(scenario, 'controller') && isfield(scenario.controller, 'anti_swing_mode') && ...
+        ~isempty(scenario.controller.anti_swing_mode)
+    mode = char(string(scenario.controller.anti_swing_mode));
 end
 end
 

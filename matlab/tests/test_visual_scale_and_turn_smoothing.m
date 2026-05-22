@@ -12,7 +12,7 @@ verifyLessThanOrEqual(testCase, visualRadius, 0.42 * scenario.vehicle.dynamics.m
 verifyEqual(testCase, visualRadius, scenario.vehicle.visual.radius_m, 'AbsTol', 1e-9);
 end
 
-function testFc200DefaultTiltLimitIsTwentyDegrees(testCase)
+function testFc200DefaultTiltLimitIsFifteenDegrees(testCase)
 rootDir = fileparts(fileparts(fileparts(mfilename('fullpath'))));
 scenario = fc_load_scenario(fullfile(rootDir, 'configs', 'scenarios', 'fc200_box_lift_100kg.json'));
 vehicleState = struct('position', [0 0 2], 'velocity', [0 0 0], 'euler', [0 0 0], 'bodyRate', [0 0 0]);
@@ -26,8 +26,8 @@ target = struct( ...
 
 command = fc_vehicle_controller(vehicleState, target, scenario, 1, 0);
 
-verifyEqual(testCase, scenario.vehicle.dynamics.max_tilt_rad, deg2rad(20), 'AbsTol', 1e-8);
-verifyLessThanOrEqual(testCase, max(abs(command.attitude_setpoint_rad(1:2))), deg2rad(20) + 1e-9);
+verifyEqual(testCase, scenario.vehicle.dynamics.max_tilt_rad, deg2rad(15), 'AbsTol', 1e-8);
+verifyLessThanOrEqual(testCase, max(abs(command.attitude_setpoint_rad(1:2))), deg2rad(15) + 1e-8);
 end
 
 function testVehicleRendererUsesEulerInsteadOfFlattening(testCase)
@@ -57,4 +57,22 @@ cornerRef = fc_generate_reference(referenceCfg, 9.5, 20.0);
 
 verifyLessThanOrEqual(testCase, norm(straightRef.velocity), referenceCfg.max_speed_mps + 1e-9);
 verifyLessThan(testCase, norm(cornerRef.velocity), norm(straightRef.velocity));
+end
+
+function testPathTangentYawBlendsAcrossCorners(testCase)
+referenceCfg = struct();
+referenceCfg.profile = 's_curve_transport';
+referenceCfg.waypoints = [0 0 0; 10 0 0; 10 10 0];
+referenceCfg.max_speed_mps = 1.0;
+referenceCfg.corner_blend_fraction = 0.20;
+referenceCfg.heading_mode = 'path_tangent';
+referenceCfg.yaw_blend_fraction = 0.25;
+
+beforeCorner = fc_generate_reference(referenceCfg, 9.5, 20.0);
+afterCorner = fc_generate_reference(referenceCfg, 10.5, 20.0);
+
+verifyGreaterThan(testCase, beforeCorner.yaw, 5 * pi / 180);
+verifyLessThan(testCase, beforeCorner.yaw, 90 * pi / 180);
+verifyGreaterThan(testCase, afterCorner.yaw, 0);
+verifyLessThan(testCase, afterCorner.yaw, 85 * pi / 180);
 end

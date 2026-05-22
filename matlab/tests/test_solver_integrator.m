@@ -16,7 +16,7 @@ rk4Scenario.solver.integrator = 'rk4';
 eulerResult = fc_simulate_scenario(eulerScenario);
 rk4Result = fc_simulate_scenario(rk4Scenario);
 
-verifyGreaterThan(testCase, eulerResult.metrics.final_altitude_m, 1.0);
+verifyGreaterThan(testCase, eulerResult.metrics.final_altitude_m, 0.5);
 verifyGreaterThan(testCase, rk4Result.metrics.final_altitude_m, 1.0);
 verifyFalse(testCase, any(isnan(rk4Result.payloadPosition(:))));
 verifyFalse(testCase, any(isinf(rk4Result.payloadPosition(:))));

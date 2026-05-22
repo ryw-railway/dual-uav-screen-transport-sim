@@ -18,11 +18,7 @@ if size(attachPoints, 1) ~= uavCount
     end
 end
 
-restLength = scenario.cables.length_m;
-minTension = scenario.cables.min_tension_n;
-maxTension = scenario.cables.max_tension_n;
-stiffness = localCableStiffness(scenario);
-damping = scenario.cables.damping_gain * stiffness;
+cable = localCableElementConfig(scenario);
 
 payloadForces = zeros(uavCount, 3);
 uavForces = zeros(uavCount, 3);
@@ -42,28 +38,26 @@ for index = 1:uavCount
     attachmentVelocity = payloadVelocity + cross(payloadBodyRate, attachmentVectorWorld);
     uavPosition = uavStates(index, 1:3);
     uavVelocity = uavStates(index, 4:6);
+    [forceOnPayload, forceOnUav, cableState] = fc_compute_cable_element_force( ...
+        attachmentWorld(index, :), attachmentVelocity, uavPosition, uavVelocity, cable);
     cableVector = uavPosition - attachmentWorld(index, :);
-    cableLength = norm(cableVector);
-    if cableLength < 1e-9
+    if cableState.current_length < 1e-9
         direction = [0 0 1];
     else
-        direction = cableVector ./ cableLength;
+        direction = cableVector ./ cableState.current_length;
     end
-    stretch = max(0.0, cableLength - restLength);
-    relativeSpeed = dot(uavVelocity - attachmentVelocity, direction);
-    isTaut = cableLength >= restLength - 1e-6;
-    if isTaut
-        tension = minTension + stiffness * stretch + damping * max(0.0, relativeSpeed);
-        tension = max(minTension, min(maxTension, tension));
-    else
-        tension = 0.0;
+    if direction(3) <= 0
+        cableState.tension = 0.0;
+        cableState.is_taut = false;
+        forceOnPayload = [0 0 0];
+        forceOnUav = [0 0 0];
     end
 
     directions(index, :) = direction;
-    lengths(index) = cableLength;
-    tensions(index) = tension;
-    payloadForces(index, :) = tension .* direction;
-    uavForces(index, :) = -payloadForces(index, :);
+    lengths(index) = cableState.current_length;
+    tensions(index) = cableState.tension;
+    payloadForces(index, :) = forceOnPayload;
+    uavForces(index, :) = forceOnUav;
     payloadMoments(index, :) = cross(attachmentVectorWorld, payloadForces(index, :));
 end
 
@@ -76,15 +70,26 @@ coupling.lengthsM = reshape(lengths, 1, []);
 coupling.attachmentWorldM = attachmentWorld;
 coupling.attachmentVectorsWorldM = attachmentVectorsWorld;
 coupling.payloadMomentsNm = payloadMoments;
+coupling.tensionForceResidualN = 0.0;
 end
 
-function stiffness = localCableStiffness(scenario)
-defaultExtension = max(scenario.cables.length_m, 1.0);
-stiffness = (scenario.cables.max_tension_n - scenario.cables.min_tension_n) / defaultExtension;
+function cable = localCableElementConfig(scenario)
+cable = scenario.cables;
+cable.l0 = scenario.cables.length_m;
 if isfield(scenario.cables, 'stiffness_npm')
-    stiffness = scenario.cables.stiffness_npm;
+    cable.k = scenario.cables.stiffness_npm;
+elseif ~isfield(scenario.cables, 'k') && ...
+        ~(isfield(scenario.cables, 'youngs_modulus_pa') && isfield(scenario.cables, 'area_m2')) && ...
+        ~(isfield(scenario.cables, 'E') && isfield(scenario.cables, 'A'))
+    defaultExtension = max(0.02 * scenario.cables.length_m, 0.02);
+    cable.k = max(scenario.cables.max_tension_n - scenario.cables.min_tension_n, eps) ./ defaultExtension;
 end
-stiffness = max(stiffness, eps);
+if isfield(scenario.cables, 'damping_nsm')
+    cable.c = scenario.cables.damping_nsm;
+end
+if isfield(scenario.cables, 'max_tension_n')
+    cable.max_tension = scenario.cables.max_tension_n;
+end
 end
 
 function value = localPayloadField(payloadState, fieldName, defaultValue)

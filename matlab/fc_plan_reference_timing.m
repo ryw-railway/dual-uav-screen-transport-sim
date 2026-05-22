@@ -60,19 +60,39 @@ end
 segmentSpeed = max(segmentSpeed, 0.05);
 
 segmentDuration = zeros(segmentCount, 1);
+explicitDuration = localExplicitSegmentDuration(referenceCfg, segmentCount);
 for idx = 1:segmentCount
-    distance = norm(waypoints(idx + 1, :) - waypoints(idx, :));
-    segmentDuration(idx) = localSegmentDuration(distance, segmentSpeed(idx), effectiveAccel, effectiveJerk);
+    if ~isnan(explicitDuration(idx))
+        segmentDuration(idx) = explicitDuration(idx);
+    else
+        distance = localSegmentPathLength(referenceCfg, waypoints, idx);
+        segmentDuration(idx) = localSegmentDuration(distance, segmentSpeed(idx), effectiveAccel, effectiveJerk);
+    end
 end
+segmentHold = localSegmentHoldDurations(referenceCfg, segmentCount);
 
-totalDuration = sum(segmentDuration);
+totalDuration = sum(segmentDuration + segmentHold);
 if totalDuration < eps
     totalDuration = max(nominalDurationS, eps);
     segmentDuration(:) = totalDuration / segmentCount;
+    segmentHold(:) = 0.0;
 end
 
-plannedReference.segment_start_s = [0; cumsum(segmentDuration(1:end - 1))];
-plannedReference.segment_end_s = cumsum(segmentDuration);
+segmentStart = zeros(segmentCount, 1);
+segmentEnd = zeros(segmentCount, 1);
+segmentHoldEnd = zeros(segmentCount, 1);
+cursor = 0.0;
+for idx = 1:segmentCount
+    segmentStart(idx) = cursor;
+    segmentEnd(idx) = cursor + segmentDuration(idx);
+    segmentHoldEnd(idx) = segmentEnd(idx) + segmentHold(idx);
+    cursor = segmentHoldEnd(idx);
+end
+
+plannedReference.segment_start_s = segmentStart;
+plannedReference.segment_end_s = segmentEnd;
+plannedReference.segment_hold_s = segmentHold;
+plannedReference.segment_hold_end_s = segmentHoldEnd;
 plannedReference.segment_duration_s = segmentDuration;
 plannedReference.total_duration_s = totalDuration;
 plannedReference.effective_max_speed_mps = effectiveSpeed;
@@ -97,6 +117,83 @@ end
 if isfield(referenceCfg, 'planning_mode')
     mode = lower(char(string(referenceCfg.planning_mode)));
     tf = tf || strcmp(mode, 'mass_inertia_conservative');
+end
+end
+
+function holdDurations = localSegmentHoldDurations(referenceCfg, segmentCount)
+holdDurations = zeros(segmentCount, 1);
+if ~isfield(referenceCfg, 'segment_hold_s') || isempty(referenceCfg.segment_hold_s)
+    return;
+end
+rawValue = double(referenceCfg.segment_hold_s);
+if isscalar(rawValue)
+    holdDurations(:) = max(rawValue, 0.0);
+    return;
+end
+rawValue = reshape(rawValue, [], 1);
+copyCount = min(numel(rawValue), segmentCount);
+holdDurations(1:copyCount) = max(rawValue(1:copyCount), 0.0);
+end
+
+function segmentDuration = localExplicitSegmentDuration(referenceCfg, segmentCount)
+segmentDuration = nan(segmentCount, 1);
+if ~isfield(referenceCfg, 'segment_duration_s') || isempty(referenceCfg.segment_duration_s)
+    return;
+end
+rawValue = reshape(double(referenceCfg.segment_duration_s), [], 1);
+copyCount = min(numel(rawValue), segmentCount);
+segmentDuration(1:copyCount) = max(rawValue(1:copyCount), eps);
+end
+
+function distance = localSegmentPathLength(referenceCfg, waypoints, segmentIndex)
+pathType = localSegmentPathType(referenceCfg, segmentIndex);
+if startsWith(pathType, "arc_")
+    center = localSegmentArcCenter(referenceCfg, segmentIndex);
+    angleDelta = localArcAngleDelta(waypoints(segmentIndex, :), waypoints(segmentIndex + 1, :), center, pathType);
+    radius = norm(waypoints(segmentIndex, 1:2) - center(1:2));
+    distance = radius * abs(angleDelta);
+    return;
+end
+distance = norm(waypoints(segmentIndex + 1, :) - waypoints(segmentIndex, :));
+end
+
+function pathType = localSegmentPathType(referenceCfg, segmentIndex)
+pathType = "linear";
+if ~isfield(referenceCfg, 'segment_path_types') || isempty(referenceCfg.segment_path_types)
+    return;
+end
+types = string(referenceCfg.segment_path_types);
+if numel(types) < segmentIndex || strlength(types(segmentIndex)) == 0
+    return;
+end
+pathType = lower(types(segmentIndex));
+end
+
+function center = localSegmentArcCenter(referenceCfg, segmentIndex)
+center = [0 0 0];
+if ~isfield(referenceCfg, 'segment_arc_centers_m') || isempty(referenceCfg.segment_arc_centers_m)
+    return;
+end
+centers = referenceCfg.segment_arc_centers_m;
+if iscell(centers)
+    centers = cell2mat(centers);
+end
+centers = double(centers);
+if size(centers, 1) >= segmentIndex && size(centers, 2) >= 3
+    center = reshape(centers(segmentIndex, 1:3), 1, []);
+end
+end
+
+function angleDelta = localArcAngleDelta(p0, p1, center, pathType)
+fromAngle = atan2(p0(2) - center(2), p0(1) - center(1));
+toAngle = atan2(p1(2) - center(2), p1(1) - center(1));
+if strcmp(pathType, "arc_cw")
+    angleDelta = -mod(fromAngle - toAngle, 2 * pi);
+else
+    angleDelta = mod(toAngle - fromAngle, 2 * pi);
+end
+if abs(angleDelta) < 1e-12
+    angleDelta = 0.0;
 end
 end
 

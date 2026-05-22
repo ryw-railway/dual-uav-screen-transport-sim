@@ -8,6 +8,8 @@ end
 gravity = 9.81;
 vehicleMass = scenario.vehicle.mass_kg;
 gains = scenario.controller.gains;
+rawCableForceFeedforwardN = localCableForceVector(cableTensionN) .* localCableForceFeedforwardGain(gains);
+cableForceN = localFilteredCableForceFeedforward(rawCableForceFeedforwardN, target, gains);
 
 controllerMode = localControllerMode(scenario);
 selfStabilizeEnabled = fc_controller_self_stabilize_enabled(scenario);
@@ -66,12 +68,14 @@ elseif isfield(target, 'yaw')
 end
 maxTiltRad = localVehicleLimit(scenario, 'max_tilt_rad', pi / 6);
 maxLateralAccel = 9.81 * tan(maxTiltRad);
-preTiltAccel = desiredAccel;
-desiredAccel(1:2) = max(-maxLateralAccel, min(maxLateralAccel, desiredAccel(1:2)));
-desiredAccel(3) = max(-0.6 * gravity, min(0.8 * gravity, desiredAccel(3)));
-safetyLimited = safetyLimited || any(abs(preTiltAccel - desiredAccel) > 1e-9);
-desiredRoll = max(-maxTiltRad, min(maxTiltRad, -desiredAccel(2) / gravity));
-desiredPitch = max(-maxTiltRad, min(maxTiltRad, desiredAccel(1) / gravity));
+compensatedAccel = desiredAccel - cableForceN ./ max(vehicleMass, eps);
+preTiltAccel = compensatedAccel;
+compensatedAccel(1:2) = max(-maxLateralAccel, min(maxLateralAccel, compensatedAccel(1:2)));
+compensatedAccel(3) = max(-0.6 * gravity, min(0.8 * gravity, compensatedAccel(3)));
+safetyLimited = safetyLimited || any(abs(preTiltAccel - compensatedAccel) > 1e-9);
+bodyFrameLateralAccel = localWorldToYawFrame(compensatedAccel(1:2), yaw);
+desiredRoll = max(-maxTiltRad, min(maxTiltRad, -bodyFrameLateralAccel(2) / gravity));
+desiredPitch = max(-maxTiltRad, min(maxTiltRad, bodyFrameLateralAccel(1) / gravity));
 desiredEuler = [desiredRoll, desiredPitch, yaw];
 
 attitudeError = localWrapAngle(desiredEuler - localRow(vehicleState.euler));
@@ -81,8 +85,8 @@ torque = attitudeKp .* attitudeError + rateKd .* rateError;
 maxTorque = localRow(scenario.vehicle.max_body_torque_nm);
 torque = max(-maxTorque, min(maxTorque, torque));
 
-verticalAccel = desiredAccel(3);
-rawThrust = vehicleMass * (gravity + verticalAccel) + cableTensionN;
+verticalAccel = compensatedAccel(3);
+rawThrust = vehicleMass * (gravity + verticalAccel);
 thrust = max(0.0, min(scenario.vehicle.max_total_thrust_n, rawThrust));
 thrustSaturated = abs(thrust - rawThrust) > 1e-9;
 safetyLimited = safetyLimited || thrustSaturated;
@@ -101,6 +105,9 @@ command.attitude_error_rad = attitudeError;
 command.rate_error_rad_s = rateError;
 command.rate_setpoint_rad_s = rateSetpoint;
 command.desired_accel_mps2 = desiredAccel;
+command.compensated_accel_mps2 = compensatedAccel;
+command.cable_force_feedforward_n = cableForceN;
+command.raw_cable_force_feedforward_n = rawCableForceFeedforwardN;
 command.controller_integral = controllerIntegral;
 command.thrust_saturated = thrustSaturated;
 command.controller_mode = controllerMode;
@@ -115,6 +122,68 @@ end
 
 function row = localRow(value)
 row = reshape(value, 1, []);
+end
+
+function force = localCableForceVector(value)
+if isscalar(value)
+    force = [0 0 -double(value)];
+else
+    force = reshape(double(value), 1, []);
+    force = [force, zeros(1, max(0, 3 - numel(force)))];
+    force = force(1:3);
+end
+end
+
+function gain = localCableForceFeedforwardGain(gains)
+gain = [1 1 1];
+if isfield(gains, 'vehicle_cable_force_feedforward_gain')
+    gain = localRow(gains.vehicle_cable_force_feedforward_gain);
+    if isscalar(gain)
+        gain = [gain gain gain];
+    end
+    gain = [gain, ones(1, max(0, 3 - numel(gain)))];
+    gain = max(0.0, min(1.0, gain(1:3)));
+end
+end
+
+function filtered = localFilteredCableForceFeedforward(rawForce, target, gains)
+filtered = reshape(rawForce, 1, []);
+hasPrevious = isfield(target, 'cable_force_feedforward_prev_n') && ~isempty(target.cable_force_feedforward_prev_n);
+if hasPrevious
+    previous = localRow(target.cable_force_feedforward_prev_n);
+else
+    previous = filtered;
+end
+previous = [previous, zeros(1, max(0, 3 - numel(previous)))];
+previous = previous(1:3);
+dt = max(double(localTargetField(target, 'dt_s', 0.0)), 0.0);
+
+tau = localScalarGain(gains, 'vehicle_cable_force_filter_tau_s', 0.0);
+slewLimit = localScalarGain(gains, 'vehicle_cable_force_slew_limit_nps', inf);
+if hasPrevious && dt <= 0 && (tau > 0 || (isfinite(slewLimit) && slewLimit > 0))
+    filtered = previous;
+    return;
+end
+if tau > 0 && dt > 0
+    alpha = max(0.0, min(1.0, dt ./ tau));
+    filtered = previous + alpha .* (filtered - previous);
+end
+
+if isfinite(slewLimit) && slewLimit > 0 && dt > 0
+    maxStep = slewLimit .* dt;
+    delta = max(-maxStep, min(maxStep, filtered - previous));
+    filtered = previous + delta;
+end
+end
+
+function value = localScalarGain(gains, fieldName, defaultValue)
+value = defaultValue;
+if isfield(gains, fieldName) && ~isempty(gains.(fieldName))
+    candidate = double(gains.(fieldName));
+    if isscalar(candidate)
+        value = candidate;
+    end
+end
 end
 
 function value = localGain(gains, fieldName, defaultValue)
@@ -216,4 +285,14 @@ end
 
 function wrapped = localWrapAngle(angleValue)
 wrapped = mod(angleValue + pi, 2 * pi) - pi;
+end
+
+function bodyAccel = localWorldToYawFrame(worldAccel, yaw)
+worldAccel = localRow(worldAccel);
+cy = cos(yaw);
+sy = sin(yaw);
+bodyAccel = [
+    cy * worldAccel(1) + sy * worldAccel(2), ...
+    -sy * worldAccel(1) + cy * worldAccel(2)
+];
 end

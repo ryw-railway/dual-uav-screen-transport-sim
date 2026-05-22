@@ -21,8 +21,8 @@ errors = [errors, localRequireField(scenario.vehicle, 'scenario.vehicle', 'prese
 errors = [errors, localRequireField(scenario.vehicle, 'scenario.vehicle', 'count')]; %#ok<AGROW>
 errors = [errors, localRequireField(scenario.vehicle, 'scenario.vehicle', 'mass_kg')]; %#ok<AGROW>
 errors = [errors, localRequireField(scenario.vehicle, 'scenario.vehicle', 'max_total_thrust_n')]; %#ok<AGROW>
-if isfield(scenario.vehicle, 'count') && scenario.vehicle.count ~= 4
-    errors{end + 1} = 'scenario.vehicle.count must be 4 for this four-UAV platform.';
+if isfield(scenario.vehicle, 'count') && ~ismember(scenario.vehicle.count, [2, 4])
+    errors{end + 1} = 'scenario.vehicle.count must be 2 or 4 for the supported cooperative transport platforms.';
 end
 if isfield(scenario.vehicle, 'preset') && isempty(char(string(scenario.vehicle.preset)))
     errors{end + 1} = 'scenario.vehicle.preset must be non-empty.';
@@ -38,10 +38,15 @@ if isfield(scenario.payload, 'attach_points_body_m')
         errors{end + 1} = 'scenario.payload.attach_points_body_m must not contain duplicate attachment points.'; %#ok<AGROW>
     end
 end
-if isfield(scenario.payload, 'shape') && strcmp(char(string(scenario.payload.shape)), 'box')
+if isfield(scenario.payload, 'shape') && any(strcmp(char(string(scenario.payload.shape)), {'box', 'screen_panel'}))
     errors = [errors, localRequireVectorLength(scenario.payload, 'scenario.payload', 'size_m', 3)]; %#ok<AGROW>
     if isfield(scenario.payload, 'size_m') && any(reshape(scenario.payload.size_m, 1, []) <= 0)
-        errors{end + 1} = 'scenario.payload.size_m must contain positive box dimensions.'; %#ok<AGROW>
+        errors{end + 1} = 'scenario.payload.size_m must contain positive payload dimensions.'; %#ok<AGROW>
+    end
+end
+if isfield(scenario.payload, 'shape') && strcmp(char(string(scenario.payload.shape)), 'screen_panel')
+    if ~isfield(scenario.payload, 'flexible') || ~isfield(scenario.payload.flexible, 'enabled')
+        errors{end + 1} = 'scenario.payload.flexible.enabled must be present for screen_panel payloads.'; %#ok<AGROW>
     end
 end
 if isfield(scenario.payload, 'center_of_mass_body_m')
@@ -56,6 +61,10 @@ if isfield(scenario.payload, 'angular_damping')
         errors = [errors, localRequireVectorLength(scenario.payload, 'scenario.payload', 'angular_damping', 3)]; %#ok<AGROW>
     end
 end
+errors = [errors, localRequireOptionalPositiveVector(scenario.payload, ...
+    'scenario.payload', 'max_attitude_rad', [1 2 3])]; %#ok<AGROW>
+errors = [errors, localRequireOptionalPositiveVector(scenario.payload, ...
+    'scenario.payload', 'max_body_rate_rads', [1 3])]; %#ok<AGROW>
 errors = [errors, localRequirePositiveScalar(scenario.cables, 'scenario.cables', 'length_m')]; %#ok<AGROW>
 errors = [errors, localRequirePositiveScalar(scenario.cables, 'scenario.cables', 'max_tension_n')]; %#ok<AGROW>
 errors = [errors, localRequireField(scenario.cables, 'scenario.cables', 'min_tension_n')]; %#ok<AGROW>
@@ -65,6 +74,12 @@ if isfield(scenario.cables, 'min_tension_n') && isfield(scenario.cables, 'max_te
 end
 
 errors = [errors, localRequireMatrixColumns(scenario.formation, 'scenario.formation', 'anchors_body_m', 3)]; %#ok<AGROW>
+if isfield(scenario.formation, 'anchors_body_m') && isfield(scenario.vehicle, 'count')
+    anchors = localNumericMatrix(scenario.formation.anchors_body_m);
+    if size(anchors, 1) ~= scenario.vehicle.count
+        errors{end + 1} = 'scenario.formation.anchors_body_m must contain one formation anchor per UAV.'; %#ok<AGROW>
+    end
+end
 
 if ~isfield(scenario.controller, 'gains')
     errors{end + 1} = 'Missing scenario.controller.gains.';
@@ -124,6 +139,8 @@ if isfield(scenario.reference, 'waypoints')
 end
 if isfield(scenario, 'outputs')
     errors = [errors, localRequireOptionalNonNegativeScalar(scenario.outputs, 'scenario.outputs', 'recent_trail_duration_s')]; %#ok<AGROW>
+    errors = [errors, localRequireOptionalPositiveScalar(scenario.outputs, 'scenario.outputs', 'animation_max_frames')]; %#ok<AGROW>
+    errors = [errors, localRequireOptionalPositiveScalar(scenario.outputs, 'scenario.outputs', 'animation_delay_s')]; %#ok<AGROW>
 end
 if isfield(scenario.solver, 'max_t_end_s')
     errors = [errors, localRequireOptionalPositiveScalar(scenario.solver, 'scenario.solver', 'max_t_end_s')]; %#ok<AGROW>
@@ -203,6 +220,18 @@ if isfield(inputStruct, fieldName)
     value = inputStruct.(fieldName);
     if ~isnumeric(value) || ~isscalar(value) || ~isfinite(value) || value < 0
         errors{1} = sprintf('%s.%s must be a non-negative finite scalar when provided.', prefix, fieldName);
+    end
+end
+end
+
+function errors = localRequireOptionalPositiveVector(inputStruct, prefix, fieldName, allowedLengths)
+errors = {};
+if isfield(inputStruct, fieldName)
+    value = inputStruct.(fieldName);
+    if ~isnumeric(value) || ~ismember(numel(value), allowedLengths) || any(~isfinite(value(:))) || any(value(:) <= 0)
+        allowedText = strjoin(string(allowedLengths), ', ');
+        errors{1} = sprintf('%s.%s must be a positive finite numeric vector with length %s when provided.', ...
+            prefix, fieldName, allowedText);
     end
 end
 end

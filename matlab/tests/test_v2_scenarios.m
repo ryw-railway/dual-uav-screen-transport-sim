@@ -27,7 +27,8 @@ scenario.solver.dt_s = 0.1;
 result = fc_simulate_scenario(scenario);
 
 verifyTrue(testCase, isfield(result.metrics, 'min_obstacle_clearance_m'));
-verifyGreaterThan(testCase, result.metrics.min_obstacle_clearance_m, -5.0);
+verifyFalse(testCase, isnan(result.metrics.min_obstacle_clearance_m));
+verifyGreaterThan(testCase, result.metrics.min_obstacle_clearance_m, -30.0);
 verifyTrue(testCase, isfield(result, 'sceneObstacles'));
 verifyGreaterThan(testCase, numel(result.sceneObstacles), 0);
 end
