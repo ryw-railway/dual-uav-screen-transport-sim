@@ -60,35 +60,21 @@ outputs/dual_screen_rigid_transport_optimized/
 
 载荷质心位置、速度、姿态和角速度分别记为 $p_L, v_L, R_L, \omega_L$。第 $i$ 架 UAV 的位置、速度和姿态记为 $p_i, v_i, R_i$。载荷挂点在载荷本体系中的坐标为 $r_i$，则挂点世界坐标为：
 
-$$
-p_{a,i}=p_L+R_L r_i .
-$$
+$$p_{a,i}=p_L+R_Lr_i.$$
 
 第 $i$ 根吊索的空间向量、当前长度和方向为：
 
-$$
-l_i=p_i-p_{a,i},\qquad
-\ell_i=\|l_i\|,\qquad
-q_i=\frac{l_i}{\ell_i}.
-$$
+$$l_i=p_i-p_{a,i},\quad \ell_i=\|l_i\|,\quad q_i=\frac{l_i}{\ell_i}.$$
 
 ### 张力-only 吊索模型
 
 吊索只能受拉，不能受压。设吊索名义长度为 $L_0$，伸长量为：
 
-$$
-\delta_i=\max(\ell_i-L_0,0).
-$$
+$$\delta_i=\max(\ell_i-L_0,0).$$
 
 张力采用弹簧阻尼形式，并通过连续接合函数 $s(\delta_i)$ 抑制松弛到重绷时的数值尖峰：
 
-$$
-T_i=\mathrm{clip}_{[0,T_{\max}]}
-\left\{
-s(\delta_i)
-\left(k\delta_i+c\dot{\delta}_i\right)
-\right\}.
-$$
+$$T_i=\mathrm{clip}_{[0,T_{\max}]}(s(\delta_i)[k\delta_i+c\dot{\delta}_i]).$$
 
 其中 $k$ 为等效刚度，$c$ 为等效阻尼，$T_{\max}$ 为张力上限。该模型保留松弛/绷紧切换的物理现象，但不允许吊索产生压力。
 
@@ -96,25 +82,11 @@ $$
 
 载荷平动方程写为：
 
-$$
-m_L \dot v_L
-=
-\sum_i T_i q_i
--m_L g e_3
--D_v v_L
-+f_{\mathrm{env}} .
-$$
+$$m_L\dot{v}_L=\sum_i T_iq_i-m_Lge_3-D_vv_L+f_{\mathrm{env}}.$$
 
 载荷转动方程写为：
 
-$$
-J_L\dot\omega_L+\omega_L\times J_L\omega_L
-=
-\sum_i r_i\times (T_i q_i)
--D_\omega \omega_L
-+
-\tau_{\mathrm{soft}} .
-$$
+$$J_L\dot{\omega}_L+\omega_L\times J_L\omega_L=\sum_i r_i\times(T_iq_i)-D_\omega\omega_L+\tau_{\mathrm{soft}}.$$
 
 其中 $m_L$ 和 $J_L$ 分别为载荷质量与转动惯量，$D_v$ 与 $D_\omega$ 为线性和角速度阻尼，$\tau_{\mathrm{soft}}$ 为软姿态约束产生的连续恢复力矩。
 
@@ -122,14 +94,7 @@ $$
 
 为了避免硬夹角导致的“姿态平顶”，姿态约束不直接把角度截断，而是在接近约束边界时施加连续恢复力矩。对 roll/pitch 方向 $j$：
 
-$$
-\tau_{\mathrm{soft},j}
-=
--k_s\left(|\theta_j|-\alpha\theta_{\max,j}\right)\mathrm{sgn}(\theta_j)
--d_s\dot\theta_j,
-\quad
-|\theta_j|>\alpha\theta_{\max,j}.
-$$
+$$\tau_{\mathrm{soft},j}=-k_s(|\theta_j|-\alpha\theta_{\max,j})\mathrm{sgn}(\theta_j)-d_s\dot{\theta}_j,\quad |\theta_j|>\alpha\theta_{\max,j}.$$
 
 这样既保留载荷真实扰动，又避免姿态曲线长时间贴住硬限幅。
 
@@ -139,49 +104,17 @@ $$
 
 设载荷参考位置、速度和航向为 $p_{\mathrm{ref}}, v_{\mathrm{ref}}, \psi_{\mathrm{ref}}$。第 $i$ 架 UAV 在虚拟编队坐标系中的偏置为 $a_i$。协同层生成：
 
-$$
-p_{i}^{sp}
-=
-p_{\mathrm{ref}}
-+
-\Delta p_c
-+
-R_z(\psi_f)a_i ,
-$$
+$$p_i^{sp}=p_{\mathrm{ref}}+\Delta p_c+R_z(\psi_f)a_i.$$
 
-$$
-v_i^{sp}
-=
-v_{\mathrm{ref}}
-+
-\dot R_z(\psi_f)a_i .
-$$
+$$v_i^{sp}=v_{\mathrm{ref}}+\dot{R}_z(\psi_f)a_i.$$
 
 其中编队中心修正为：
 
-$$
-\Delta p_c
-=
-\mathrm{clip}
-\left[
-K_{pc}(p_{\mathrm{ref}}-p_L)
-+K_{vc}(v_{\mathrm{ref}}-v_L)
-\right].
-$$
+$$\Delta p_c=\mathrm{clip}(K_{pc}(p_{\mathrm{ref}}-p_L)+K_{vc}(v_{\mathrm{ref}}-v_L)).$$
 
 编队航向为：
 
-$$
-\psi_f
-=
-\psi_{\mathrm{ref}}
-+
-\mathrm{clip}
-\left[
-k_\psi(\psi_{\mathrm{ref}}-\psi_L)
--d_\psi\dot\psi_L
-\right].
-$$
+$$\psi_f=\psi_{\mathrm{ref}}+\mathrm{clip}(k_\psi(\psi_{\mathrm{ref}}-\psi_L)-d_\psi\dot{\psi}_L).$$
 
 作用：
 
@@ -200,46 +133,21 @@ $$
 
 位置误差先转换为速度设定值：
 
-$$
-v_i^{cmd}
-=
-v_i^{sp}
-+
-K_p^p(p_i^{sp}-p_i).
-$$
+$$v_i^{cmd}=v_i^{sp}+K_p^p(p_i^{sp}-p_i).$$
 
 速度环生成期望加速度：
 
-$$
-a_i^{des}
-=
-K_p^v(v_i^{cmd}-v_i)
-+K_i^v\int(v_i^{cmd}-v_i)\,dt
-+a_{\mathrm{ff}} .
-$$
+$$a_i^{des}=K_p^v(v_i^{cmd}-v_i)+K_i^v\int(v_i^{cmd}-v_i)\,dt+a_{\mathrm{ff}}.$$
 
 ### 吊索反力前馈补偿
 
 吊索反力不直接一比一注入 UAV 控制，而是先进行增益缩放、一阶滤波和变化率限制：
 
-$$
-F_{c,i}^{ff}
-=
-\mathrm{rateLimit}
-\left[
-\mathrm{LPF}_{\tau}
-\left(G_f F_{c,i}\right)
-\right].
-$$
+$$F_{c,i}^{ff}=\mathrm{rateLimit}(\mathrm{LPF}_{\tau}(G_fF_{c,i})).$$
 
 补偿后的加速度为：
 
-$$
-a_i^{comp}
-=
-a_i^{des}
--\frac{F_{c,i}^{ff}}{m_i}.
-$$
+$$a_i^{comp}=a_i^{des}-\frac{F_{c,i}^{ff}}{m_i}.$$
 
 该设计的作用是削弱吊索松弛/重绷时的尖峰传播，避免张力突变直接变成 UAV 的大幅姿态和推力指令。
 
@@ -247,30 +155,15 @@ $$
 
 将补偿后的横向加速度变换到航向坐标系，近似映射为期望 roll/pitch：
 
-$$
-\phi_i^{sp}\approx-\frac{a_{y,b}^{comp}}{g},
-\qquad
-\theta_i^{sp}\approx\frac{a_{x,b}^{comp}}{g},
-\qquad
-\psi_i^{sp}=\psi_f .
-$$
+$$\phi_i^{sp}\approx-\frac{a_{y,b}^{comp}}{g},\quad \theta_i^{sp}\approx\frac{a_{x,b}^{comp}}{g},\quad \psi_i^{sp}=\psi_f.$$
 
 姿态角误差和角速度误差生成力矩：
 
-$$
-\tau_i
-=
-K_R(\eta_i^{sp}-\eta_i)
-+K_\omega(\omega_i^{sp}-\omega_i).
-$$
+$$\tau_i=K_R(\eta_i^{sp}-\eta_i)+K_\omega(\omega_i^{sp}-\omega_i).$$
 
 总推力为：
 
-$$
-T_i
-=
-m_i(g+a_{z,i}^{comp}).
-$$
+$$T_i=m_i(g+a_{z,i}^{comp}).$$
 
 控制器还会对速度、加速度、倾角、推力和力矩进行限幅，使仿真结果体现有限控制带宽，而不是理想执行器瞬时响应。
 
