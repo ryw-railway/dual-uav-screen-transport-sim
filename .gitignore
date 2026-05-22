@@ -13,3 +13,16 @@ Thumbs.db
 ~$*
 *.tmp
 *.temp
+
+# LaTeX build artifacts
+survey_report/*.aux
+survey_report/*.bbl
+survey_report/*.bcf
+survey_report/*.blg
+survey_report/*.log
+survey_report/*.out
+survey_report/*.pdf
+survey_report/*.run.xml
+survey_report/*.synctex.gz
+survey_report/*.toc
+survey_report/missfont.log

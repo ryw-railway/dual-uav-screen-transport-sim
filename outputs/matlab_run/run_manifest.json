@@ -1,7 +1,7 @@
 {
   "scenario": "fc200_box_lift_100kg",
   "preset": "fc200_hypothesis",
-  "output_dir": "E:\\阮景\\科研\\大创\\多机协同吊运理论与应用\\大疆FC200四机编队协同\\outputs\\matlab_run",
+  "output_dir": "outputs\\matlab_run",
   "metrics": {
     "max_payload_tracking_error_m": 20.715091710827185,
     "rms_payload_tracking_error_m": 9.0020179763279877,

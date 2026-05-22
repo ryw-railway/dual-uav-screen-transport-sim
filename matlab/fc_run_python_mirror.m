@@ -11,11 +11,11 @@ if isempty(pythonExe)
     pythonExe = getenv('FC_SIM_PYTHON_EXE');
 end
 if isempty(pythonExe)
-    pythonExe = 'C:\Users\26410\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe';
+    pythonExe = 'python';
 end
 runner = fullfile(rootDir, 'python', 'run_simulation.py');
 
-if ~exist(pythonExe, 'file')
+if contains(pythonExe, filesep) && ~exist(pythonExe, 'file')
     error('fc_run_python_mirror:missingPython', 'Python mirror runtime not found.');
 end
 

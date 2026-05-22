@@ -172,7 +172,7 @@ $$T_i=m_i(g+a_{z,i}^{comp}).$$
 在 MATLAB 中运行主线演示：
 
 ```matlab
-cd('E:\阮景\科研\大创\多机协同吊运理论与应用\大疆FC200四机编队协同');
+cd('<repo-root>');
 addpath(genpath(fullfile(pwd, 'matlab')));
 run('matlab/run_dual_screen_demo.m');
 ```
@@ -199,7 +199,7 @@ assert(all([results.Passed]));
 
 ```powershell
 $env:PYTHONPATH = 'python'
-& "C:\Users\26410\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe" `
+python `
   -m unittest discover -s python\tests -v
 ```
 

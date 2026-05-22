@@ -7,7 +7,7 @@
 在 MATLAB 命令行执行：
 
 ```matlab
-cd('E:\阮景\科研\大创\多机协同吊运理论与应用\大疆FC200四机编队协同');
+cd('<repo-root>');
 addpath(genpath(fullfile(pwd, 'matlab')));
 clear functions;
 rehash toolboxcache;

@@ -47,7 +47,7 @@
   {\Large ——面向大疆 FC200 四机编队协同吊运的\\[0.3em]仿真与实机验证——}
 
   \vspace{2.0cm}
-  {\large 阮耀威}
+  {\large Project Team}
 
   \vspace{0.8cm}
   {\normalsize\color{gray} 2026 年 5 月}
@@ -77,11 +77,11 @@
 
 \vspace{0.8em}
 \noindent\textbf{主要发现} \quad
-（1）FC200 具备 120V 高压动力平台、11 传感器安全系统、主从编队架构和动态负载均衡能力，PSDK 接口开放 3000W 功率输出，为二次开发提供了硬件基础。（2）学术界已形成多种技术路线：动力学建模方面包括 Euler-Lagrange、Udwadia-Kalaba 方程和缆索驱动并联机器人（CDPR）理论；控制策略涵盖串级 PID、反步法、滑模控制、模型预测控制（MPC）和自适应容错控制。工业界与学术界在方法论上存在本质差异——前者追求全工况鲁棒性，后者追求算法极限性能——融合两者的混合控制架构是工程化的趋势方向。（3）开源工具链方面，XTDrone（ROS1 + Gazebo + PX4）是国内最成熟的多机 SITL 仿真平台；EGO-Swarm 提供去中心化集群规划、Swarm-LIO2 提供集群协同定位，两者与 FLY\_DRONE\_345 硬件平台构成从单机到多机集群的完整 PX4 技术栈，且支持 RTK GPS 室外编队验证，与 FC200 真实运行场景最为接近。
+（1）FC200 具备 120V 高压动力平台、11 传感器安全系统、主从编队架构和动态负载均衡能力，PSDK 接口开放 3000W 功率输出，为二次开发提供了硬件基础。（2）学术界已形成多种技术路线：动力学建模方面包括 Euler-Lagrange、Udwadia-Kalaba 方程和缆索驱动并联机器人（CDPR）理论；控制策略涵盖串级 PID、反步法、滑模控制、模型预测控制（MPC）和自适应容错控制。工业界与学术界在方法论上存在本质差异——前者追求全工况鲁棒性，后者追求算法极限性能——融合两者的混合控制架构是工程化的趋势方向。（3）开源工具链方面，XTDrone（ROS1 + Gazebo + PX4）是国内最成熟的多机 SITL 仿真平台；EGO-Swarm 提供去中心化集群规划、Swarm-LIO2 提供集群协同定位，两者与 FLY\_DRONE\_330 硬件平台构成从单机到多机集群的完整 PX4 技术栈，且支持 RTK GPS 室外编队验证，与 FC200 真实运行场景最为接近。
 
 \vspace{0.8em}
 \noindent\textbf{结论} \quad
-推荐采用“\textbf{动力学建模 → 控制算法设计 → SITL 仿真验证 → 缩比实机验证}”的渐进式技术路线。核心策略是：\textbf{以 PX4 生态为基础，以 MPC 为主要控制方法，以 FLY\_DRONE\_345 + EGO-Swarm + Swarm-LIO2 为缩比实验平台}。工业界与学术界在方法论上的本质差异——前者追求全工况鲁棒性，后者追求算法极限性能——决定了工程化方案宜采用“\textbf{传统模型控制器作为安全底层 + 学习算法作为上层优化器}”的混合架构。具体技术路线见第五章。
+推荐采用“\textbf{动力学建模 → 控制算法设计 → SITL 仿真验证 → 缩比实机验证}”的渐进式技术路线。核心策略是：\textbf{以 PX4 生态为基础，探索并尝试引入 MPC 作为进阶控制方案（多机吊运状态维数高、缆索张力与避碰等多重约束耦合紧密，MPC 在此场景下的实时收敛性与鲁棒性尚需仿真与实验验证），以 FLY\_DRONE\_330 + EGO-Swarm + Swarm-LIO2 为缩比实验平台}。工业界与学术界在方法论上的本质差异——前者追求全工况鲁棒性，后者追求算法极限性能——决定了工程化方案宜采用“\textbf{传统模型控制器作为安全底层 + 学习算法作为上层优化器}”的混合架构。具体技术路线见第五章。
 
 \vspace{1.5em}
 \noindent\textbf{关键词}：多机协同吊运；FC200；四旋翼无人机；编队控制；消摆控制；PX4 仿真；RTK 定位；集群规划
@@ -431,7 +431,7 @@ Pegasus & ROS2 & Isaac Sim & PX4 & 支持 & ★★★ \\
 
 \textbf{Crazyswarm2}：Crazyflie 集群飞控框架的 ROS2 移植版\cite{crazyswarm2_2023}，适合室内高精度编队验证。
 
-\textbf{EGO-Swarm}：浙大 FAST Lab 开发的去中心化集群规划框架\cite{ego_swarm2021}，内建 Gazebo 多机仿真支持。与 Crazyswarm2 侧重底层飞控不同，EGO-Swarm 侧重集群层面的自主规划——原生支持线形/X 形编队、自定义任务分配，且近年持续扩展相对定位（IROS 2024）和坐标初始化（RA-L 2025）能力。对本项目而言，其最大优势在于与 FLY\_DRONE\_345（已复用 Ego-Planner）技术栈完全一致，从单机到集群的迁移代价最低。
+\textbf{EGO-Swarm}：浙大 FAST Lab 开发的去中心化集群规划框架\cite{ego_swarm2021}，内建 Gazebo 多机仿真支持。与 Crazyswarm2 侧重底层飞控不同，EGO-Swarm 侧重集群层面的自主规划——原生支持线形/X 形编队、自定义任务分配，且近年持续扩展相对定位（IROS 2024）和坐标初始化（RA-L 2025）能力。对本项目而言，其最大优势在于与 FLY\_DRONE\_330（已复用 Ego-Planner）技术栈完全一致，从单机到集群的迁移代价最低。
 
 \subsection{控制算法框架}
 
@@ -447,7 +447,7 @@ Pegasus & ROS2 & Isaac Sim & PX4 & 支持 & ★★★ \\
 
 \subsection{集群规划与协同定位框架}
 
-在多机协同吊运中，集群层面的运动规划与相对定位是编队控制的下游支撑。以下两个框架与 FLY\_DRONE\_345 已有技术栈高度兼容。
+在多机协同吊运中，集群层面的运动规划与相对定位是编队控制的下游支撑。以下两个框架与 FLY\_DRONE\_330 已有技术栈高度兼容。
 
 \textbf{EGO-Swarm（浙大 FAST Lab）}：全自主去中心化四旋翼集群系统\cite{ego_swarm2021}，核心特点包括：
 \begin{itemize}[leftmargin=2em,itemsep=0.2em]
@@ -457,7 +457,7 @@ Pegasus & ROS2 & Isaac Sim & PX4 & 支持 & ★★★ \\
 \item 近年来持续更新：Active Relative Localization（IROS 2024）解决 FoV 受限下的相对定位漂移，FACT 坐标初始化（RA-L 2025）实现纯视觉集群快速标定；
 \item 已有 ROS2 分支，生态持续演进。
 \end{itemize}
-EGO-Swarm 对本项目的特殊价值在于：FLY\_DRONE\_345 已复用 Ego-Planner 单机规划器，从单机向 EGO-Swarm 集群框架的迁移路径最短，技术栈完全兼容。
+EGO-Swarm 对本项目的特殊价值在于：FLY\_DRONE\_330 已复用 Ego-Planner 单机规划器，从单机向 EGO-Swarm 集群框架的迁移路径最短，技术栈完全兼容。
 
 \textbf{Swarm-LIO2（港大 Mars Lab）}：去中心化 LiDAR-IMU 集群里程计\cite{swarm_lio2}，发表于 IEEE T-RO 2024。核心能力包括：
 \begin{itemize}[leftmargin=2em,itemsep=0.2em]
@@ -466,7 +466,7 @@ EGO-Swarm 对本项目的特殊价值在于：FLY\_DRONE\_345 已复用 Ego-Plan
 \item GPS 拒止、LiDAR 退化（长廊）、黑暗环境下的鲁棒定位；
 \item 通过反光条 + 因子图优化自动完成无人机间外参标定。
 \end{itemize}
-Swarm-LIO2 与 FLY\_DRONE\_345 同样存在直接继承关系：FLY\_DRONE\_345 使用的 faster-lio 是 FAST-LIO（港大 Mars Lab）的变体，而 Swarm-LIO2 正是 FAST-LIO2 的集群扩展。在 FLY\_DRONE\_345 上部署 Swarm-LIO2，可将单机 LiDAR 定位直接升级为集群协同定位。
+Swarm-LIO2 与 FLY\_DRONE\_330 同样存在直接继承关系：FLY\_DRONE\_330 使用的 faster-lio 是 FAST-LIO（港大 Mars Lab）的变体，而 Swarm-LIO2 正是 FAST-LIO2 的集群扩展。在 FLY\_DRONE\_330 上部署 Swarm-LIO2，可将单机 LiDAR 定位直接升级为集群协同定位。
 
 \subsection{缩比实验平台方案对比}
 
@@ -481,7 +481,7 @@ Swarm-LIO2 与 FLY\_DRONE\_345 同样存在直接继承关系：FLY\_DRONE\_345 
 \toprule
 特性 & 方案A: EGO-Swarm & 方案B: Crazyswarm2 & 方案C: AirSwarm \\
 \midrule
-飞行平台 & FLY\_DRONE\_345 (1.2kg) & Crazyflie 2.1 (27g) & DJI Tello (80g) \\
+飞行平台 & FLY\_DRONE\_330 (1.2kg) & Crazyflie 2.1 (27g) & DJI Tello (80g) \\
 定位方式 & faster-lio + Swarm-LIO2 & Lighthouse / OptiTrack & 视觉SLAM(无动捕) \\
  & / RTK GPS（室外） & & \\
 控制框架 & EGO-Swarm(去中心化) & Crazyswarm2 / CrazyChoir & AirSwarm(分层控制) \\
@@ -489,7 +489,7 @@ Swarm-LIO2 与 FLY\_DRONE\_345 同样存在直接继承关系：FLY\_DRONE\_345 
 ROS版本 & ROS1/ROS2 & ROS2 & ROS1 \\
 室外能力 & LiDAR拒止 / RTK GPS & 无（依赖动捕） & 有限（视觉退化） \\
 硬件成本 & 中/高 & 中（需基站或动捕） & 低（COTS 消费级） \\
-技术栈兼容性 & 与FLY\_DRONE\_345一致 & 独立框架 & 独立框架 \\
+技术栈兼容性 & 与FLY\_DRONE\_330一致 & 独立框架 & 独立框架 \\
 开发难度 & 中（需适配编队） & 低（文档完善） & 低（快速上手） \\
 适用场景 & 室外集群 / GPS拒止 & 高精度室内编队验证 & 算法快速原型 \\
 参考 & \cite{ego_swarm2021,swarm_lio2} & \cite{crazyswarm2_2023} & \cite{airswarm2025} \\
@@ -497,7 +497,7 @@ ROS版本 & ROS1/ROS2 & ROS2 & ROS1 \\
 \end{tabular}
 \end{table}
 
-\noindent 需要指出的是，Crazyflie 2.1 使用 Bitcraze 自研闭源固件而非 PX4——仿真中验证的 PX4 控制器无法直接部署至 Crazyflie，需经过固件层重写。而 FLY\_DRONE\_345 基于 Pixhawk + PX4，RTK GPS 模块（如 u-blox F9P）即插即用，室外厘米级定位无需布设 Lighthouse/OptiTrack，与 FC200 真实运行场景（GNSS + RTK 高精度定位）最为接近。
+\noindent 需要指出的是，Crazyflie 2.1 使用 Bitcraze 自研闭源固件而非 PX4——仿真中验证的 PX4 控制器无法直接部署至 Crazyflie，需经过固件层重写。而 FLY\_DRONE\_330 基于 Pixhawk + PX4，RTK GPS 模块（如 u-blox F9P）即插即用，室外厘米级定位无需布设 Lighthouse/OptiTrack，与 FC200 真实运行场景（GNSS + RTK 高精度定位）最为接近。
 
 三种方案各有定位：方案A 基于 PX4 生态，LiDAR 模式和 RTK GPS 模式可灵活切换，与 FC200 真实运行场景最为接近，推荐作为首选实验平台；方案B 适合需要亚毫米级精度的室内编队控制算法验证，但 Crazyflie 的非 PX4 固件意味着控制器需额外适配；方案C 成本最低、部署最快，适合控制算法的快速迭代和教学演示。实际实施中优先使用方案A 进行 PX4 生态下的室外编队验证，必要时辅以方案B 进行室内高精度对比测试。
 
@@ -512,9 +512,9 @@ ROS版本 & ROS1/ROS2 & ROS2 & ROS1 \\
 \small
 \begin{tabular}{p{0.18\textwidth}p{0.16\textwidth}p{0.22\textwidth}p{0.20\textwidth}p{0.18\textwidth}}
 \toprule
-特性 & Fast-Drone-250 & SUPER & FLY\_DRONE\_345 \\
+特性 & Fast-Drone-250 & SUPER & FLY\_DRONE\_330 \\
 \midrule
-来源 & 浙大 FAST Lab & 港大 Mars Lab & 阮耀威（已复现） \\
+来源 & 浙大 FAST Lab & 港大 Mars Lab & 本项目团队（已复现） \\
 轴距 & 250 mm & 未公开 & 345 mm \\
 飞控 & PX4 1.11 & PX4 & PX4 \\
 机载电脑 & Intel NUC & --- & Intel 13代 i5 \\
@@ -529,16 +529,16 @@ GitHub Stars & 1.7k & 1.2k & --- \\
 \end{tabular}
 \end{table}
 
-这三个平台的技术栈之间存在密切的继承与演化关系：Fast-Drone-250 的 Ego-Planner\cite{egoplanner2020} 和 px4ctrl 被 FLY\_DRONE\_345 直接复用；SUPER 依赖的 FAST-LIO2\cite{fastlio2}（港大 Mars Lab）在 FLY\_DRONE\_345 中以 faster-lio 变体使用。整体上形成了“ZJU Fast-Drone-250（规划）→ HKU SUPER（定位+安全）→ FLY\_DRONE\_345（系统集成）”的技术链条。
+这三个平台的技术栈之间存在密切的继承与演化关系：Fast-Drone-250 的 Ego-Planner\cite{egoplanner2020} 和 px4ctrl 被 FLY\_DRONE\_330 直接复用；SUPER 依赖的 FAST-LIO2\cite{fastlio2}（港大 Mars Lab）在 FLY\_DRONE\_330 中以 faster-lio 变体使用。整体上形成了“ZJU Fast-Drone-250（规划）→ HKU SUPER（定位+安全）→ FLY\_DRONE\_330（系统集成）”的技术链条。
 
 对本项目的借鉴意义：
 \begin{itemize}[leftmargin=2em,itemsep=0.3em]
 \item \textbf{Fast-Drone-250} 提供了最完整的软硬件文档和教学资料，适合作为新成员快速上手 PX4 + ROS 无人机开发的入门平台；
 \item \textbf{SUPER} 的高速安全导航框架（GCOPTER 轨迹优化 + CIRI 安全飞行走廊）代表了当前学术界单机自主飞行的最高水平，其安全保证机制可为本项目的多机编队安全设计提供参考；
-\item \textbf{FLY\_DRONE\_345} 作为已复现并可二次开发的平台，已在室内外环境中验证了 LiDAR 定位 + 轨迹跟踪的基本功能，可作为多机协同功能扩展的硬件基础。
+\item \textbf{FLY\_DRONE\_330} 作为已复现并可二次开发的平台，已在室内外环境中验证了 LiDAR 定位 + 轨迹跟踪的基本功能，可作为多机协同功能扩展的硬件基础。
 \end{itemize}
 
-需要指出的是，上述三个平台目前均为单机自主飞行方案，不包含多机协同或编队控制功能。实现单机自主到多机协同的跨越，可通过以下路径：在 FLY\_DRONE\_345 硬件基础上，部署 EGO-Swarm 提供去中心化集群规划，部署 Swarm-LIO2 提供集群协同定位，再接入上层编队控制与负载均衡算法。这一组合充分利用了 FLY\_DRONE\_345 已有技术栈（Ego-Planner + faster-lio），迁移路径最为自然。
+需要指出的是，上述三个平台目前均为单机自主飞行方案，不包含多机协同或编队控制功能。实现单机自主到多机协同的跨越，可通过以下路径：在 FLY\_DRONE\_330 硬件基础上，部署 EGO-Swarm 提供去中心化集群规划，部署 Swarm-LIO2 提供集群协同定位，再接入上层编队控制与负载均衡算法。这一组合充分利用了 FLY\_DRONE\_330 已有技术栈（Ego-Planner + faster-lio），迁移路径最为自然。
 
 \section{推荐技术路线与实施计划}
 
@@ -551,30 +551,30 @@ GitHub Stars & 1.7k & 1.2k & --- \\
 \textbf{四机编队协同吊运控制 — 推荐技术路线} \\
 \midrule
 \\
-\textbf{Phase 1: 动力学建模}（预计 1--2 个月）\\
+\textbf{Phase 1: 动力学建模}\\
 \qquad $\bullet$ 基于牛顿-欧拉方法建立四机协同吊运的动力学模型 \\
 \qquad $\bullet$ 参考 U-K 方程\cite{zhongyuan2025uk}和 CDPR 理论\cite{jsme2021cdpr}处理多缆索约束 \\
 \qquad $\bullet$ 考虑四机编队构型（菱形或正方形）下缆索张力的分配与耦合 \\
 \qquad $\bullet$ 代入 FC200 真实参数（98.8 kg 空机、68 英寸桨、120V 平台） \\
 \qquad $\bullet$ 模型验证平台：MATLAB/Simulink \\
 \\
-\textbf{Phase 2: 控制算法设计}（预计 2--3 个月）\\
+\textbf{Phase 2: 控制算法设计}\\
 \qquad $\bullet$ 基准控制器：串级 PID（位置环 + 姿态环），快速验证模型正确性 \\
 \qquad $\bullet$ 高性能控制器：MPC + 动态负载均衡——MPC 可显式处理缆索张力、避碰、输入饱和等约束，比 RL 更适合安全攸关场景（$\mathsection$3.1.4） \\
 \qquad $\bullet$ 参考实现：IMPACTOR\cite{impactor2024}（松紧缆 Hybrid MPC），acados 优化框架\cite{acados2024mpc}（RTI 毫秒级求解） \\
 \qquad $\bullet$ 对比验证：MATLAB/Simulink vs Python 原型 \\
 \\
-\textbf{Phase 3: SITL 仿真验证}（预计 2--3 个月）\\
+\textbf{Phase 3: SITL 仿真验证}\\
 \qquad $\bullet$ 主平台：XTDrone（ROS1 + Gazebo + PX4），备选 EGO-Swarm 集群规划\cite{ego_swarm2021} \\
 \qquad $\bullet$ 协同定位：集成 Swarm-LIO2\cite{swarm_lio2}验证多机 LiDAR 协同定位 \\
 \qquad $\bullet$ 四机联吊场景搭建：PX4 Iris 模型 + 缆索-载荷模型，注入 FC200 参数 \\
 \qquad $\bullet$ 同步评估 Aerostack2（DJI PSDK 接口）、XTDrone2（ROS2），规划迁移时机 \\
 \\
-\textbf{Phase 4: 缩比实机验证}（预计 2--3 个月）\\
-\qquad $\bullet$ \textbf{首选方案}：FLY\_DRONE\_345 + EGO-Swarm + Swarm-LIO2（PX4 生态，RTK GPS 室外）\\
+\textbf{Phase 4: 缩比实机验证}\\
+\qquad $\bullet$ \textbf{首选方案}：FLY\_DRONE\_330 + EGO-Swarm + Swarm-LIO2（PX4 生态，RTK GPS 室外）\\
 \qquad $\bullet$ 补充方案：Crazyflie 2.1 + Crazyswarm2 + Lighthouse（高精度室内对比验证）\\
 \qquad $\bullet$ 3D 打印吊具 + 缩比载荷，优先室外 RTK GPS 模式（与 FC200 真实工况最接近）\\
-\qquad $\bullet$ 仿真 PX4 控制器直接部署至 FLY\_DRONE\_345，对比仿真与实飞数据 \\
+\qquad $\bullet$ 仿真 PX4 控制器直接部署至 FLY\_DRONE\_330，对比仿真与实飞数据 \\
 \\
 \bottomrule
 \end{tabular}
@@ -599,13 +599,13 @@ GitHub Stars & 1.7k & 1.2k & --- \\
 仿真平台 & XTDrone（ROS1） & 功能最完善，多机 swarm 已成熟 \\
 控制算法起步 & 串级 PID → MPC & 基准验证后直接进入高性能控制 \\
 MPC 优化框架 & acados（Python） & 专为实时 MPC 设计，RTI 方案求解快 \\
-实机验证平台 & FLY\_DRONE\_345 + EGO-Swarm/Swarm-LIO2 & 技术栈一致，迁移路径最短 \\
+实机验证平台 & FLY\_DRONE\_330 + EGO-Swarm/Swarm-LIO2 & 技术栈一致，迁移路径最短 \\
 控制器迁移 & 仿真 → MATLAB 验证 → 实机 & 先仿真再实机，降低风险 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\section{预期成果与时间规划}
+\section{预期成果}
 
 \subsection{预期成果}
 
@@ -616,25 +616,6 @@ MPC 优化框架 & acados（Python） & 专为实时 MPC 设计，RTI 方案求�
 \item 缩比实验平台上的控制算法实机验证；
 \item 1--2 篇学术论文。
 \end{enumerate}
-
-\subsection{时间规划}
-
-\begin{table}[H]
-\centering
-\caption{项目时间规划（总计约 8--11 个月）}
-\label{tab:timeline}
-\small
-\begin{tabular}{p{0.15\textwidth}p{0.28\textwidth}p{0.50\textwidth}}
-\toprule
-阶段 & 时间 & 里程碑交付物 \\
-\midrule
-Phase 1 & 第 1--2 月 & 四机动力学模型 + Simulink 仿真 \\
-Phase 2 & 第 3--5 月 & 控制算法原型 + 仿真对比报告 \\
-Phase 3 & 第 6--8 月 & SITL 仿真环境 + 四机联吊仿真演示 \\
-Phase 4 & 第 9--11 月 & 缩比实机验证 + 数据对比分析 \\
-\bottomrule
-\end{tabular}
-\end{table}
 
 \subsection{风险与应对}
 

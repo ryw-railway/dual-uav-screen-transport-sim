@@ -5,7 +5,7 @@
 当前主交付路线是 MATLAB 脚本 + JSON 配置 + 可视化导出。推荐先运行：
 
 ```matlab
-cd('E:\阮景\科研\大创\多机协同吊运理论与应用\大疆FC200四机编队协同');
+cd('<repo-root>');
 run('matlab/run_dual_screen_demo.m');
 ```
 
@@ -16,7 +16,7 @@ run('matlab/run_dual_screen_demo.m');
 完整界面教程见 [app-guide.md](app-guide.md)。推荐启动命令：
 
 ```matlab
-cd('E:\阮景\科研\大创\多机协同吊运理论与应用\大疆FC200四机编队协同');
+cd('<repo-root>');
 addpath(genpath(fullfile(pwd, 'matlab')));
 clear functions;
 rehash toolboxcache;
@@ -57,7 +57,7 @@ Python 回归：
 
 ```powershell
 $env:PYTHONPATH='python'
-& "C:\Users\26410\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe" `
+python `
   -m unittest discover -s python\tests -v
 ```
 

@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## 项目背景
 
 **大创项目**（省级大学生创新训练计划）：多无人机协同吊运理论与应用研究。
-本子目录聚焦 **大疆 FC200 四机编队协同吊运** 方向，目标通向仿真验证与缩比实机验证。
+本子目录当前主线聚焦 **双四旋翼无人机协同吊挂刚性显示屏** 的 MATLAB 仿真交付；大疆 FC200 四机编队场景保留为后续扩展研究与参数假设对照。
 
 ## 架构概览
 
@@ -42,8 +42,11 @@ fc = fc_sim_startup();
 % 启动 App Designer 交互界面
 app = fc_launch_app();
 
+% 运行主线双机显示屏演示
+run('matlab/run_dual_screen_demo.m');
+
 % 运行单次仿真
-result = fc_run_simulation('configs/scenarios/fc200_box_lift_100kg.json', 'outputs/my_run');
+result = fc_run_simulation('configs/scenarios/dual_screen_rigid_transport.json', 'outputs/my_run');
 
 % 运行研究套件（批量场景）
 suite = fc_run_research_suite('outputs/research_suite');
@@ -66,19 +69,19 @@ rehash toolboxcache;
 ```powershell
 # 单次仿真
 $env:PYTHONPATH = 'python'
-& "C:\Users\26410\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe" `
+python `
   python\run_simulation.py `
   --config configs\scenarios\hover_lift_fc30.json `
   --output outputs\hover_lift_fc30
 
 # 批量实验
-& "C:\Users\26410\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe" `
+python `
   python\run_batch.py `
   --configs configs\scenarios\hover_lift_fc30.json configs\scenarios\straight_transport_fc30.json `
   --output outputs\batch_run
 
 # 运行 Python 测试
-& "C:\Users\26410\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe" `
+python `
   -m unittest discover -s python\tests -v
 ```
 
@@ -96,14 +99,18 @@ $env:PYTHONPATH = 'python'
 
 | 场景文件 | 用途 |
 |----------|------|
+| `dual_screen_rigid_transport.json` | 双四旋翼刚性显示屏吊运主线演示 |
 | `hover_lift_fc30.json` | 四机对称起吊与悬停 |
 | `straight_transport_fc30.json` | 直线运输 |
 | `turn_transport_fc100.json` | 转弯运输 + 阵风响应 |
 | `yaw_spin_transport_fc30.json` | 载荷自旋/航向变化 |
 | `slit_passage_fc30.json` | 穿缝 + 障碍物安全间距 |
 | `complex_course_fc100.json` | 复杂路径综合演示 |
-| `fc200_box_lift_100kg.json` | FC200 假设参数 100kg 箱体吊运（默认研究套件场景） |
+| `fc200_box_lift_100kg.json` | FC200 假设参数 100kg 箱体吊运（待校准四机扩展研究） |
 | `fault_derate_fc200_hypothesis.json` | FC200 推力降额对照 |
+| `horizontal_gap_fc30.json` | FC30 水平狭缝穿越，验证上下障碍板形成的低矮通道垂向净距 |
+
+场景通过 `meta.role` 分类（`primary_demo` > `baseline` > `scenario_test` > `fault_study` > `legacy`），`fc_scenario_catalog` 按推荐度+角色排序。研究套件 `fc_run_research_suite` 默认只纳入 `status = current` 且非 `fault_study` 的场景。
 
 ## 关键设计决策
 
@@ -112,6 +119,10 @@ $env:PYTHONPATH = 'python'
 - `payload_settled_at_final` 终止条件：参考轨迹结束后继续计算，直到载荷在终点稳定
 - 期望轨迹对于重载场景使用 `mass_inertia_conservative` 规划模式，自动降速
 - 自稳优先控制 (`self_stabilize_enabled`) 默认开启，任务层只发布 setpoint
+
+## 项目配置
+
+- `.claude/settings.json`：GateGuard 已关闭（`ECC_GATEGUARD=off`），未来实例无需额外权限配置
 
 ## FC200 关键技术参数速查
 
@@ -141,8 +152,8 @@ $env:PYTHONPATH = 'python'
 
 ## 核心学术论文
 
-- **[Y形吊运建模与控制](https://www.mdpi.com/2504-446X/8/3/103)** — 西南交大, Drones 2024. 直接匹配本项目 Y 形双机吊运方案，含完整动力学推导 + UDE 鲁棒控制
-- **[Science Robotics 高速穿缝](https://sihaosun.github.io/ScienceRoboticsCAMLs/)** — TU Delft, Sihao Sun. 多机吊运在线轨迹优化，极限性能演示
+- **[Y形吊运建模与控制](https://www.mdpi.com/2504-446X/8/3/103)** — 西南交大, Drones 2024. 本项目不采用其 Y 形吊索/中间结点吊具结构；仅借鉴其通用的摆动建模、引导律、局部参考生成和 UDE 鲁棒控制思想。本地 PDF：`drones-08-00103.pdf`
+- **[Science Robotics 高速穿缝](https://sihaosun.github.io/ScienceRoboticsCAMLs/)** — TU Delft, Sihao Sun. 多机吊运在线轨迹优化，极限性能演示。本地 PDF：`scirobotics.adu8015.pdf`
 - **MIT MSLS Thesis (2024)** — Harvey Merton. PX4+ROS2+Gazebo 户外多机吊运，视觉 PnP 状态估计
 - **[多旋翼无人机协同吊挂载荷控制方法](http://hkgcjz.ijournals.cn/hkgcjz/article/abstract/2023206)** — 中原工学院. U-K方程建模 + 串级PID，四机正方形编队
 - **[事件触发队形优化](https://opaj.napstic.cn/periodicalArticle/0120240800030239)** — 南航, 2024. 滑模+反步法+Lyapunov, 最小化缆索力总和
@@ -151,7 +162,7 @@ $env:PYTHONPATH = 'python'
 
 ```text
 Phase 1: 动力学建模 → MATLAB/Simulink
-  ├── Y形缆索几何约束 + FC200 真实参数
+  ├── 非 Y 型双索/多索几何约束 + 显示屏载荷刚体参数
   └── 牛顿-欧拉 / Udwadia-Kalaba 方程
 
 Phase 2: 控制算法 → Python (原型) / MATLAB
@@ -163,11 +174,22 @@ Phase 3: SITL 仿真 → XTDrone 或 Aerostack2
   └── FC200 参数注入 SITL 模型
 
 Phase 4: 缩比实机 → Crazyflie + Crazyswarm2
-  ├── 3D打印 Y形吊具 + Lighthouse/OptiTrack 定位
+  ├── 3D打印非 Y 型屏幕挂架 + Lighthouse/OptiTrack 定位
   └── 仿真控制器 → Crazyflie 固件部署
 ```
 
-## 上级项目文件（位于 ../）
+## 项目相关文件
+
+**项目根目录：**
+
+| 文件 | 用途 |
+|------|------|
+| `drones-08-00103.pdf` | Y形吊运 Drones 2024 论文全文 |
+| `scirobotics.adu8015.pdf` | Science Robotics 高速穿缝论文全文 |
+| `大疆 FlyCart 200 (FC200) 旗舰运载无人机全技术栈与多机协同控制系统深度研究报告.pdf` | FC200 深度技术研究报告 |
+| `survey_report/` | LaTeX 文献综述项目（含编译 PDF） |
+
+**上级目录（位于 ../）：**
 
 | 文件 | 用途 |
 |------|------|
@@ -175,7 +197,7 @@ Phase 4: 缩比实机 → Crazyflie + Crazyswarm2
 | `大创结题论文【一种"Y"字形的双多旋翼无人机协同吊运方法】.pdf` | 结题论文 |
 | `2一种"Y"字形的双多旋翼无人机协同吊运方法.pptx` | Y形吊运方法 |
 | `20220301-Crazyflie无人机协同控制实验平台-技术方案.pdf` | Crazyflie 实验平台方案 |
-| `【阮耀威】大创项目预算表.xlsx` | 项目预算 |
+| `大创项目预算表.xlsx` | 项目预算 |
 
 ## 真实性边界
 

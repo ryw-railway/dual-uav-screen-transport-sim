@@ -1,7 +1,7 @@
 {
   "scenario": "hover_lift_fc30",
   "preset": "fc30_public",
-  "output_dir": "E:\\阮景\\科研\\大创\\多机协同吊运理论与应用\\大疆FC200四机编队协同\\outputs\\matlab_python_bridge",
+  "output_dir": "outputs\\matlab_python_bridge",
   "metrics": {
     "max_payload_tracking_error_m": 0.030424118364596877,
     "rms_payload_tracking_error_m": 0.02716202448500588,
