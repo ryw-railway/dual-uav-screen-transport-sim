@@ -58,13 +58,13 @@ outputs/dual_screen_rigid_transport_optimized/
 
 ### 坐标与吊索几何
 
-载荷质心位置、速度、姿态和角速度分别记为 \(p_L, v_L, R_L, \omega_L\)。第 \(i\) 架 UAV 的位置、速度和姿态记为 \(p_i, v_i, R_i\)。载荷挂点在载荷本体系中的坐标为 \(r_i\)，则挂点世界坐标为：
+载荷质心位置、速度、姿态和角速度分别记为 $p_L, v_L, R_L, \omega_L$。第 $i$ 架 UAV 的位置、速度和姿态记为 $p_i, v_i, R_i$。载荷挂点在载荷本体系中的坐标为 $r_i$，则挂点世界坐标为：
 
 $$
 p_{a,i}=p_L+R_L r_i .
 $$
 
-第 \(i\) 根吊索的空间向量、当前长度和方向为：
+第 $i$ 根吊索的空间向量、当前长度和方向为：
 
 $$
 l_i=p_i-p_{a,i},\qquad
@@ -74,23 +74,23 @@ $$
 
 ### 张力-only 吊索模型
 
-吊索只能受拉，不能受压。设吊索名义长度为 \(L_0\)，伸长量为：
+吊索只能受拉，不能受压。设吊索名义长度为 $L_0$，伸长量为：
 
 $$
 \delta_i=\max(\ell_i-L_0,0).
 $$
 
-张力采用弹簧阻尼形式，并通过连续接合函数 \(s(\delta_i)\) 抑制松弛到重绷时的数值尖峰：
+张力采用弹簧阻尼形式，并通过连续接合函数 $s(\delta_i)$ 抑制松弛到重绷时的数值尖峰：
 
 $$
-T_i=\operatorname{sat}_{[0,T_{\max}]}
+T_i=\mathrm{clip}_{[0,T_{\max}]}
 \left\{
 s(\delta_i)
 \left(k\delta_i+c\dot{\delta}_i\right)
 \right\}.
 $$
 
-其中 \(k\) 为等效刚度，\(c\) 为等效阻尼，\(T_{\max}\) 为张力上限。该模型保留松弛/绷紧切换的物理现象，但不允许吊索产生压力。
+其中 $k$ 为等效刚度，$c$ 为等效阻尼，$T_{\max}$ 为张力上限。该模型保留松弛/绷紧切换的物理现象，但不允许吊索产生压力。
 
 ### 载荷刚体动力学
 
@@ -112,19 +112,20 @@ J_L\dot\omega_L+\omega_L\times J_L\omega_L
 =
 \sum_i r_i\times (T_i q_i)
 -D_\omega \omega_L
++
 \tau_{\mathrm{soft}} .
 $$
 
-其中 \(m_L\) 和 \(J_L\) 分别为载荷质量与转动惯量，\(D_v\) 与 \(D_\omega\) 为线性和角速度阻尼，\(\tau_{\mathrm{soft}}\) 为软姿态约束产生的连续恢复力矩。
+其中 $m_L$ 和 $J_L$ 分别为载荷质量与转动惯量，$D_v$ 与 $D_\omega$ 为线性和角速度阻尼，$\tau_{\mathrm{soft}}$ 为软姿态约束产生的连续恢复力矩。
 
 ### 软姿态约束
 
-为了避免硬夹角导致的“姿态平顶”，姿态约束不直接把角度截断，而是在接近约束边界时施加连续恢复力矩。对 roll/pitch 方向 \(j\)：
+为了避免硬夹角导致的“姿态平顶”，姿态约束不直接把角度截断，而是在接近约束边界时施加连续恢复力矩。对 roll/pitch 方向 $j$：
 
 $$
 \tau_{\mathrm{soft},j}
 =
--k_s\left(|\theta_j|-\alpha\theta_{\max,j}\right)\operatorname{sgn}(\theta_j)
+-k_s\left(|\theta_j|-\alpha\theta_{\max,j}\right)\mathrm{sgn}(\theta_j)
 -d_s\dot\theta_j,
 \quad
 |\theta_j|>\alpha\theta_{\max,j}.
@@ -136,13 +137,15 @@ $$
 
 协同层负责把载荷参考轨迹转换为每架 UAV 的位置、速度和航向设定值。它不直接输出电机推力，而是生成虚拟结构中的 UAV 跟踪点。
 
-设载荷参考位置、速度和航向为 \(p_{\mathrm{ref}}, v_{\mathrm{ref}}, \psi_{\mathrm{ref}}\)。第 \(i\) 架 UAV 在虚拟编队坐标系中的偏置为 \(a_i\)。协同层生成：
+设载荷参考位置、速度和航向为 $p_{\mathrm{ref}}, v_{\mathrm{ref}}, \psi_{\mathrm{ref}}$。第 $i$ 架 UAV 在虚拟编队坐标系中的偏置为 $a_i$。协同层生成：
 
 $$
 p_{i}^{sp}
 =
 p_{\mathrm{ref}}
++
 \Delta p_c
++
 R_z(\psi_f)a_i ,
 $$
 
@@ -150,6 +153,7 @@ $$
 v_i^{sp}
 =
 v_{\mathrm{ref}}
++
 \dot R_z(\psi_f)a_i .
 $$
 
@@ -158,7 +162,7 @@ $$
 $$
 \Delta p_c
 =
-\operatorname{sat}
+\mathrm{clip}
 \left[
 K_{pc}(p_{\mathrm{ref}}-p_L)
 +K_{vc}(v_{\mathrm{ref}}-v_L)
@@ -172,7 +176,7 @@ $$
 =
 \psi_{\mathrm{ref}}
 +
-\operatorname{sat}
+\mathrm{clip}
 \left[
 k_\psi(\psi_{\mathrm{ref}}-\psi_L)
 -d_\psi\dot\psi_L
@@ -221,9 +225,9 @@ $$
 $$
 F_{c,i}^{ff}
 =
-\operatorname{slew}
+\mathrm{rateLimit}
 \left[
-\operatorname{LPF}_{\tau}
+\mathrm{LPF}_{\tau}
 \left(G_f F_{c,i}\right)
 \right].
 $$
