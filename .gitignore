@@ -26,3 +26,8 @@ survey_report/*.run.xml
 survey_report/*.synctex.gz
 survey_report/*.toc
 survey_report/missfont.log
+
+# Local AI assistant workspace configs
+.claude/
+CLAUDE.md
+AGENTS.md

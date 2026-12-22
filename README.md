@@ -230,3 +230,10 @@ outputs/    仿真输出、论文图表和 Word 草稿
 FC200 官方飞控、ESC、电机/桨叶气动、吊挂传感器、真实风场和闭源控制律参数不可得。因此，`fc200_hypothesis` 仅为科研假设参数组，不能宣称为 DJI 官方模型或实机等效结果。
 
 所有已归档曲线和指标均来自仿真状态或控制器内部诊断；可视化优化只改变展示方式，不改变实验数据、不加入隐藏外力、不注入用于美化曲线的随机扰动。
+
+## 参考文献
+
+> 出于论文版权规范，本仓库不直接托管第三方期刊论文 PDF，请通过以下官方 DOI 链接获取原文；自研调研报告 PDF 仍保留在仓库根目录。
+
+1. Sihao Sun, Xuerui Wang, Dario Sanalitro, Antonio Franchi, Marco Tognon, and Javier Alonso-Mora, *"Agile and cooperative aerial manipulation of a cable-suspended load,"* **Science Robotics**, 2025. DOI: [10.1126/scirobotics.adu8015](https://doi.org/10.1126/scirobotics.adu8015)
+2. Erquan Wang, Jinyang Sun, Yuanyuan Liang, Boyu Zhou, Fangfei Jiang, and Yang Zhu, *"Modeling, Guidance, and Robust Cooperative Control of Two Quadrotors Carrying a 'Y'-Shaped-Cable-Suspended Payload,"* **Drones**, vol. 8, no. 3, art. 103, 2024. DOI: [10.3390/drones8030103](https://doi.org/10.3390/drones8030103)
